@@ -18,13 +18,13 @@ var menuBar = []struct {
 	title string
 	ids   []string
 }{
-	{"文件", []string{"newfile", "newfolder", "-", "open", "reveal", "finder", "terminal", "agent", "@agentmenu", "editor", "-", "rename", "copypath", "trash"}},
-	{"编辑", []string{"@undo", "@redo", "-", "@cut", "@copy", "@paste", "@selectAll", "-", "filter", "select.none"}},
-	{"显示", []string{"layout.columns", "layout.dual", "layout.rows", "-", "quicklook", "gallery", "preview", "sidebar", "shelf", "-", "@sort", "sortmenu", "hidden", "refresh", "addr"}},
-	{"前往", []string{"cursor.up", "cursor.down", "-", "back", "forward", "up", "-", "go.start", "go.home", "go.desktop", "go.downloads", "go.documents", "go.apps", "-", "fav.add", "fav.remove"}},
-	{"暂存架", []string{"shelf.add", "shelf.copy", "shelf.move", "shelf.clear"}},
-	{"窗口", []string{"@minimize", "@zoom", "-", "ws.next", "ws.prev", "@ws", "workspace", "-", "pane.switch"}},
-	{"帮助", []string{"help"}},
+	{"File", []string{"newfile", "newfolder", "-", "open", "reveal", "finder", "terminal", "agent", "@agentmenu", "editor", "-", "rename", "copypath", "trash"}},
+	{"Edit", []string{"@undo", "@redo", "-", "@cut", "@copy", "@paste", "@selectAll", "-", "filter", "select.none"}},
+	{"View", []string{"layout.columns", "layout.dual", "layout.rows", "-", "quicklook", "gallery", "preview", "sidebar", "shelf", "-", "@sort", "sortmenu", "hidden", "refresh", "addr"}},
+	{"Go", []string{"cursor.up", "cursor.down", "-", "back", "forward", "up", "-", "go.start", "go.home", "go.desktop", "go.downloads", "go.documents", "go.apps", "-", "fav.add", "fav.remove"}},
+	{"Shelf", []string{"shelf.add", "shelf.copy", "shelf.move", "shelf.clear"}},
+	{"Window", []string{"@minimize", "@zoom", "-", "ws.next", "ws.prev", "@ws", "workspace", "-", "pane.switch"}},
+	{"Help", []string{"help"}},
 }
 
 // appMenu is the first menu, named after the app by macOS.
@@ -38,20 +38,20 @@ var roles = map[string]struct {
 	label  string
 	covers string // the action the role runs outside text fields
 }{
-	"@undo":       {mygo.RoleUndo, "撤销", "undo"},
-	"@redo":       {mygo.RoleRedo, "重做", ""},
-	"@cut":        {mygo.RoleCut, "剪切", "cut"},
-	"@copy":       {mygo.RoleCopy, "复制", "copy"},
-	"@paste":      {mygo.RolePaste, "粘贴", "paste"},
-	"@selectAll":  {mygo.RoleSelectAll, "全选", "select.all"},
-	"@minimize":   {mygo.RoleMinimize, "最小化", ""},
-	"@zoom":       {mygo.RoleZoom, "缩放", ""},
-	"@about":      {mygo.RoleAbout, "关于 goFinder", ""},
-	"@services":   {mygo.RoleServices, "服务", ""},
-	"@hide":       {mygo.RoleHide, "隐藏 goFinder", ""},
-	"@hideOthers": {mygo.RoleHideOthers, "隐藏其他", ""},
-	"@unhide":     {mygo.RoleUnhide, "全部显示", ""},
-	"@quit":       {mygo.RoleQuit, "退出 goFinder", ""},
+	"@undo":       {mygo.RoleUndo, "Undo", "undo"},
+	"@redo":       {mygo.RoleRedo, "Redo", ""},
+	"@cut":        {mygo.RoleCut, "Cut", "cut"},
+	"@copy":       {mygo.RoleCopy, "Copy", "copy"},
+	"@paste":      {mygo.RolePaste, "Paste", "paste"},
+	"@selectAll":  {mygo.RoleSelectAll, "Select All", "select.all"},
+	"@minimize":   {mygo.RoleMinimize, "Minimize", ""},
+	"@zoom":       {mygo.RoleZoom, "Zoom", ""},
+	"@about":      {mygo.RoleAbout, "About goFinder", ""},
+	"@services":   {mygo.RoleServices, "Services", ""},
+	"@hide":       {mygo.RoleHide, "Hide goFinder", ""},
+	"@hideOthers": {mygo.RoleHideOthers, "Hide Others", ""},
+	"@unhide":     {mygo.RoleUnhide, "Show All", ""},
+	"@quit":       {mygo.RoleQuit, "Quit goFinder", ""},
 }
 
 // menuUnsafeKeys never become menu shortcuts: the menu takes its keys
@@ -114,7 +114,7 @@ func (a *app) buildMenu() []*mygo.MenuItem {
 	if len(cmds) > 0 {
 		// Before Window and Help, where macOS expects those last.
 		n := len(bar) - 2
-		bar = append(bar[:n], append([]*mygo.MenuItem{{Label: "命令", Submenu: a.menuItems(cmds)}}, bar[n:]...)...)
+		bar = append(bar[:n], append([]*mygo.MenuItem{{Label: "Commands", Submenu: a.menuItems(cmds)}}, bar[n:]...)...)
 	}
 	return bar
 }
@@ -130,15 +130,15 @@ func (a *app) menuItems(ids []string) []*mygo.MenuItem {
 			for i := 1; i <= 9; i++ {
 				sub = append(sub, fmt.Sprintf("ws.%d", i))
 			}
-			out = append(out, &mygo.MenuItem{Label: "切换到工作区", Submenu: a.menuItems(sub)})
+			out = append(out, &mygo.MenuItem{Label: "Switch to Workspace", Submenu: a.menuItems(sub)})
 		case id == "@sort":
-			out = append(out, &mygo.MenuItem{Label: "排序方式", Submenu: a.sortItems()})
+			out = append(out, &mygo.MenuItem{Label: "Sort By", Submenu: a.sortItems()})
 		case id == "@update":
 			if a.updates {
 				out = append(out, updater.MenuItem())
 			}
 		case id == "@agentmenu":
-			out = append(out, &mygo.MenuItem{Label: "在这里打开 Agent", Submenu: a.agentItems()})
+			out = append(out, &mygo.MenuItem{Label: "Open in Agent", Submenu: a.agentItems()})
 		case strings.HasPrefix(id, "@"):
 			r := roles[id]
 			out = append(out, &mygo.MenuItem{Role: r.role, Label: r.label})
@@ -156,9 +156,10 @@ func (a *app) actionItem(id string) *mygo.MenuItem {
 	// the right-click menu show it. A ⌘/⌃ key the menu can take is the
 	// accelerator; any other (a Yazi key, ↩, →) follows the title, and
 	// the ⌘ key after it is left to the window's shortcuts, unshown.
+	// The separator is the ideographic space: the keycap keeps its width.
 	it := &mygo.MenuItem{ID: id, Label: act.Title}
 	if len(chords) > 0 {
-		if acc := menuAccel(chords[:1]); acc != "" {
+		if acc := menuAccel(chords[0:1]); acc != "" {
 			it.Accelerator = acc
 		} else {
 			it.Label += "　" + chords[0].String()
@@ -208,7 +209,7 @@ func (a *app) agentItems() []*mygo.MenuItem {
 		out = append(out, it)
 	}
 	if len(out) == 0 {
-		out = append(out, &mygo.MenuItem{Label: "没有启用的 Agent", Disabled: true})
+		out = append(out, &mygo.MenuItem{Label: "No enabled Agents", Disabled: true})
 	}
 	return out
 }
@@ -216,7 +217,7 @@ func (a *app) agentItems() []*mygo.MenuItem {
 // sortOrder is the sort submenu: the list has no header to click since
 // it shows names alone.
 var sortOrder = []struct{ col, title string }{
-	{"name", "名称"}, {"size", "大小"}, {"date", "修改日期"}, {"kind", "类型"},
+	{"name", "Name"}, {"size", "Size"}, {"date", "Date Modified"}, {"kind", "Kind"},
 }
 
 func (a *app) sortItems() []*mygo.MenuItem {
@@ -237,7 +238,7 @@ func (a *app) sortItems() []*mygo.MenuItem {
 		add("sort."+s.col, s.title, mygo.MenuItemRadio, func(ts *tabState) { a.setSort(ts, s.col, ts.sort.Descending) })
 	}
 	out = append(out, mygo.Separator())
-	add("sort.desc", "降序", mygo.MenuItemCheckbox, func(ts *tabState) { a.setSort(ts, ts.sort.Column, !ts.sort.Descending) })
+	add("sort.desc", "Descending", mygo.MenuItemCheckbox, func(ts *tabState) { a.setSort(ts, ts.sort.Column, !ts.sort.Descending) })
 	return out
 }
 

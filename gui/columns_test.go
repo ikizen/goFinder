@@ -62,13 +62,13 @@ func TestFourthColumn(t *testing.T) {
 	// A binary file: its details alone.
 	goTo(t, a, tt, "blob.bin")
 	tt.Frame()
-	if a.panes[0].pv.kind != pvBinary || !tt.HasText("二进制文件") || tt.HasText("inside.txt") {
+	if a.panes[0].pv.kind != pvBinary || !tt.HasText("Binary file") || tt.HasText("inside.txt") {
 		t.Fatalf("binary: kind %d %q", a.panes[0].pv.kind, tt.Texts())
 	}
 	// A text file: its text.
 	goTo(t, a, tt, "notes.md")
 	tt.Frame()
-	if a.panes[0].pv.kind != pvText || !tt.HasText("hello notes.md") || tt.HasText("二进制文件") {
+	if a.panes[0].pv.kind != pvText || !tt.HasText("hello notes.md") || tt.HasText("Binary file") {
 		t.Fatalf("text: kind %d %q", a.panes[0].pv.kind, tt.Texts())
 	}
 }
@@ -126,7 +126,7 @@ func TestFocusBorderFollows(t *testing.T) {
 	}
 	// A click in the sidebar leaves the outline on the pane it came from
 	// (user, 2026-11-12).
-	if err := tt.Click("桌面"); err != nil {
+	if err := tt.Click("Desktop"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
@@ -314,9 +314,9 @@ func TestEveryPaneHasThreeColumns(t *testing.T) {
 		}
 		// The parent column, the file list and the fourth column (alpha's
 		// items: the cursor is on it) in each pane.
-		if count(tt, "上级文件夹") != c.panes || count(tt, "文件") != c.panes || count(tt, "子项") != c.panes {
+		if count(tt, "Parent Folder") != c.panes || count(tt, "File") != c.panes || count(tt, "Items") != c.panes {
 			t.Fatalf("%s: columns %d %d %d, want %d each", c.id,
-				count(tt, "上级文件夹"), count(tt, "文件"), count(tt, "子项"), c.panes)
+				count(tt, "Parent Folder"), count(tt, "File"), count(tt, "Items"), c.panes)
 		}
 	}
 	a.run("layout.dual")
@@ -337,7 +337,7 @@ func TestEveryPaneHasThreeColumns(t *testing.T) {
 	// The preview panel shows beside one pane only.
 	a.run("preview")
 	tt.Frame()
-	if tt.HasText("没有选中项") || count(tt, "上级文件夹") != 2 {
+	if tt.HasText("No selection") || count(tt, "Parent Folder") != 2 {
 		t.Fatalf("preview panel in two panes: %q", tt.Texts())
 	}
 }
@@ -366,7 +366,7 @@ func TestStatusBarSwitchesLayout(t *testing.T) {
 	for _, c := range []struct {
 		label  string
 		layout int
-	}{{"左右", layoutDual}, {"上下", layoutRows}, {"三列", layoutColumns}} {
+	}{{"Side-by-Side", layoutDual}, {"Rows", layoutRows}, {"Three Columns", layoutColumns}} {
 		if err := tt.Click(c.label); err != nil {
 			t.Fatal(err)
 		}
@@ -381,11 +381,11 @@ func TestStatusBarSwitchesLayout(t *testing.T) {
 // workspaces, and no back or new buttons.
 func TestNoToolbar(t *testing.T) {
 	_, tt, _, _ := setup(t)
-	if !tt.HasText("在这里打开默认 Agent") && !hasPart(tt, "Agent") {
+	if !tt.HasText("Open the default Agent here") && !hasPart(tt, "Agent") {
 		t.Fatalf("no Agent button: %q", tt.Texts())
 	}
-	for _, l := range []string{"后退", "前进", "新建"} {
-		if tt.HasText(l) {
+	for _, l := range []string{"Back", "Forward", "New"} {
+		if slices.Contains(tt.Texts(), l) {
 			t.Fatalf("a toolbar button %q: %q", l, tt.Texts())
 		}
 	}
@@ -398,13 +398,13 @@ func TestBlankMenu(t *testing.T) {
 	a.navigate(a.tab(), filepath.Join(root, "alpha"))
 	tt.Frame()
 	tt.Frame()
-	r, ok := tt.Find("上级文件夹") // shows root
+	r, ok := tt.Find("Parent Folder") // shows root
 	if !ok {
 		t.Fatalf("no parent column: %q", tt.Texts())
 	}
 	tt.RightClickAt(r.X+r.W/2, r.Y+r.H-8)
 	m := tt.Menu()
-	want := []string{"新建文件", "新建文件夹", "粘贴", "在终端中打开", "在这里打开 Claude", "在这里打开 Codex", "排序方式", "显示隐藏文件", "刷新", "复制路径"}
+	want := []string{"New File", "New Folder", "Paste", "Open in Terminal", "Open here: Claude", "Open here: Codex", "Sort By", "Show Hidden Files", "Refresh", "Copy Path"}
 	var got []string
 	for _, s := range m {
 		if s != "" && s != "-" {
@@ -414,7 +414,7 @@ func TestBlankMenu(t *testing.T) {
 	if !slices.Equal(got, want) {
 		t.Fatalf("menu %q, want %q", m, want)
 	}
-	if err := tt.ChooseMenuItem("新建文件夹"); err != nil {
+	if err := tt.ChooseMenuItem("New Folder"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
@@ -432,9 +432,9 @@ func TestBlankMenu(t *testing.T) {
 	}
 
 	// The current list's blank space: a new file there, and the terminal.
-	r, _ = tt.Find("文件")
+	r, _ = tt.Find("File")
 	tt.RightClickAt(r.X+r.W/2, r.Y+r.H-8)
-	if err := tt.ChooseMenuItem("新建文件", blankTemplate); err != nil {
+	if err := tt.ChooseMenuItem("New File", blankTemplate); err != nil {
 		t.Fatalf("%v: %q", err, tt.Menu())
 	}
 	tt.Frame()
@@ -445,7 +445,7 @@ func TestBlankMenu(t *testing.T) {
 		t.Fatalf("new file: %v", err)
 	}
 	tt.RightClickAt(r.X+r.W/2, r.Y+r.H-8)
-	if err := tt.ChooseMenuItem("在终端中打开"); err != nil {
+	if err := tt.ChooseMenuItem("Open in Terminal"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
@@ -455,10 +455,10 @@ func TestBlankMenu(t *testing.T) {
 	// config.json's blankMenu replaces it.
 	a.cfg.BlankMenu = []string{"refresh", "-", "reveal"}
 	tt.RightClickAt(r.X+r.W/2, r.Y+r.H-8)
-	if m := tt.Menu(); !slices.Equal(slices.DeleteFunc(m, func(s string) bool { return s == "" || s == "-" }), []string{"刷新", "在 Finder 中显示"}) {
+	if m := tt.Menu(); !slices.Equal(slices.DeleteFunc(m, func(s string) bool { return s == "" || s == "-" }), []string{"Refresh", "Reveal in Finder"}) {
 		t.Fatalf("blankMenu: %q", m)
 	}
-	if err := tt.ChooseMenuItem("在 Finder 中显示"); err != nil {
+	if err := tt.ChooseMenuItem("Reveal in Finder"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()

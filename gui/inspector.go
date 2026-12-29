@@ -97,7 +97,7 @@ func zipInfo(e vfs.Entry) finfo.Info {
 
 // gitWords say a git mark.
 var gitWords = map[string]string{
-	"M": "已修改", "A": "已添加", "D": "已删除", "R": "已重命名", "C": "已复制", "U": "有冲突", "??": "未跟踪", "•": "含改动",
+	"M": "Modified", "A": "Added", "D": "Deleted", "R": "Renamed", "C": "Copied", "U": "Conflict", "??": "Untracked", "•": "Changed",
 }
 
 // inspectorView is the inspector of the active pane's cursor, or of its
@@ -120,20 +120,20 @@ func (a *app) inspectorView(c *ui.Context) {
 						size += e.Size
 					}
 				}
-				ui.Text(c, fmt.Sprintf("已选 %d 项", n)).FontSize(fontTitle).FontWeight(weightTitle)
-				a.inspRow(c, "大小", "共 "+finfo.Size(size)+"（文件夹不计）")
+				ui.Text(c, fmt.Sprintf("%d items selected", n)).FontSize(fontTitle).FontWeight(weightTitle)
+				a.inspRow(c, "Size", "total "+finfo.Size(size)+" (folders not counted)")
 				return
 			}
 			e, ok := ts.cursorEntry()
 			if !ok {
-				uiCaption(c, "没有选中项", "muted")
+				uiCaption(c, "No selection", "muted")
 				return
 			}
 			a.ensureInspect(p, e)
 			in := &p.insp
 			if in.busy {
 				ui.Text(c, e.Name).FontSize(fontTitle).FontWeight(weightTitle)
-				uiCaption(c, "读取中…", "muted")
+				uiCaption(c, "Reading…", "muted")
 				return
 			}
 			if in.err != "" {
@@ -151,41 +151,41 @@ func (a *app) inspectorView(c *ui.Context) {
 			uiCaption(c, sub, "muted")
 
 			editable := !vfs.InZip(info.Path) && !info.Link && ownsFile(info)
-			a.inspGroup(c, "通用", &in.generalShut, func() {
-				a.inspRow(c, "路径", info.Path)
+			a.inspGroup(c, "General", &in.generalShut, func() {
+				a.inspRow(c, "Path", info.Path)
 				if isDir {
 					if !vfs.InZip(info.Path) {
 						if in.counting {
-							a.inspRow(c, "子项", "统计中…")
+							a.inspRow(c, "Items", "Counting…")
 						} else {
 							s := in.stats
-							a.inspRow(c, "子项", fmt.Sprintf("%d 项（文件 %d · 文件夹 %d）", s.Items, s.Files, s.Dirs))
+							a.inspRow(c, "Items", fmt.Sprintf("%d items (%d %s · %d %s)", s.Items, s.Files, plural(s.Files, "file", "files"), s.Dirs, plural(s.Dirs, "folder", "folders")))
 							size := finfo.Size(s.Size)
 							if s.Capped {
-								size = "≥ " + size + fmt.Sprintf("（只统计了 %d 项）", s.Scanned)
+								size = "≥ " + size + fmt.Sprintf(" (only the first %d counted)", s.Scanned)
 							}
-							a.inspRow(c, "总大小", size)
+							a.inspRow(c, "Total Size", size)
 						}
 					}
 				} else {
-					a.inspRow(c, "大小", finfo.SizeLong(info.Size))
+					a.inspRow(c, "Size", finfo.SizeLong(info.Size))
 				}
-				a.inspTime(c, "修改时间", info.Modified)
-				a.inspTime(c, "创建时间", info.Created)
-				a.inspTime(c, "添加时间", info.Added)
+				a.inspTime(c, "Modified", info.Modified)
+				a.inspTime(c, "Created", info.Created)
+				a.inspTime(c, "Added", info.Added)
 				if info.Ext != "" {
-					a.inspRow(c, "扩展名", info.Ext)
+					a.inspRow(c, "Extension", info.Ext)
 				}
 				if info.Link {
-					a.inspRow(c, "链接到", info.Target)
+					a.inspRow(c, "Links to", info.Target)
 				}
 				if !isDir {
-					a.inspCheck(c, "隐藏扩展名", info.HideExt, !editable, func(v bool) {
+					a.inspCheck(c, "Hide Extension", info.HideExt, !editable, func(v bool) {
 						in.info.HideExt = v
 						a.inspWrite(p, info.Path, func() error { return finfo.SetHideExt(info.Path, v) })
 					})
 				}
-				a.inspCheck(c, "隐藏", info.Hidden, !editable, func(v bool) {
+				a.inspCheck(c, "Hidden", info.Hidden, !editable, func(v bool) {
 					in.info.Hidden = v
 					a.inspWrite(p, info.Path, func() error { return finfo.SetHidden(info.Path, v) })
 				})
@@ -193,13 +193,13 @@ func (a *app) inspectorView(c *ui.Context) {
 					a.inspRow(c, "Git", m+" "+gitWords[m])
 				}
 			})
-			a.inspGroup(c, "权限", &in.permShut, func() {
+			a.inspGroup(c, "Permissions", &in.permShut, func() {
 				a.inspPerm(c, p, info, !editable)
 				if info.Owner != "" {
-					a.inspRow(c, "所有者", info.Owner)
-					a.inspRow(c, "组", info.Group)
+					a.inspRow(c, "Owner", info.Owner)
+					a.inspRow(c, "Group", info.Group)
 				}
-				a.inspCheck(c, "锁定", info.Locked, !editable, func(v bool) {
+				a.inspCheck(c, "Locked", info.Locked, !editable, func(v bool) {
 					in.info.Locked = v
 					a.inspWrite(p, info.Path, func() error { return finfo.SetLocked(info.Path, v) })
 				})
@@ -226,7 +226,9 @@ func ownsFile(info finfo.Info) bool {
 // rows, which are drawn while open.
 func (a *app) inspGroup(c *ui.Context, title string, shut *bool, rows func()) {
 	g := ui.Column(c.Key("ig:" + title)).Gap(0)
-	defer func() { a.dbg(c, g, map[string]string{"通用": "inspector.info", "权限": "inspector.perm"}[title]) }()
+	defer func() {
+		a.dbg(c, g, map[string]string{"General": "inspector.info", "Permissions": "inspector.perm"}[title])
+	}()
 	g.Children(func() {
 		h := ui.Row(c.Key("igh:"+title)).AlignItems(ui.Center).Padding(px("space-0.5"), px("space-1")).Cursor(ui.CursorPointer).
 			Radius(px("radius-row")).Label(title)
@@ -260,7 +262,7 @@ func (a *app) inspLine(c *ui.Context) {
 func (a *app) inspRow(c *ui.Context, label, value string) {
 	a.inspLine(c)
 	row := ui.Row(c.Key("ic:"+label)).Gap(px("space-2")).AlignItems(ui.Center).Padding(px("space-1"), px("space-1")).
-		Radius(px("radius-row")).Cursor(ui.CursorPointer).Tooltip("点击复制")
+		Radius(px("radius-row")).Cursor(ui.CursorPointer).Tooltip("Click to copy")
 	if row.Hovered() {
 		row.Background(tok(c, "surface-100"))
 	}
@@ -291,7 +293,7 @@ func (a *app) inspCheck(c *ui.Context, label string, on, off bool, fn func(bool)
 	ui.Row(c.Key("ik:"+label)).Gap(px("space-2")).AlignItems(ui.Center).Padding(px("space-1"), px("space-1")).Children(func() {
 		ui.Text(c, label).FontSize(fontBody).TextColor(tok(c, "muted")).SingleLine().Grow(1)
 		v := on
-		if ui.Checkbox(c.Key("ikb:"+label), &v, "").Label(label + " 开关").Disabled(off).Changed() {
+		if ui.Checkbox(c.Key("ikb:"+label), &v, "").Label(label + " switch").Disabled(off).Changed() {
 			fn(v)
 		}
 	})
@@ -310,7 +312,7 @@ func (a *app) inspPerm(c *ui.Context, p *paneState, info finfo.Info, off bool) {
 			ui.Text(c, h).FontSize(fontBody).TextColor(tok(c, "muted")).Width(permColW).TextAlign(ui.Center)
 		}
 	})
-	for i, who := range []string{"所有者", "组", "其他"} {
+	for i, who := range []string{"Owner", "Group", "Others"} {
 		shift := uint(6 - 3*i)
 		a.inspLine(c)
 		ui.Row(c.Key("ip:"+who)).Padding(px("space-1"), px("space-1")).AlignItems(ui.Center).Children(func() {
@@ -333,15 +335,15 @@ func (a *app) inspPerm(c *ui.Context, p *paneState, info finfo.Info, off bool) {
 		})
 	}
 	a.inspLine(c)
-	row := ui.Row(c.Key("ic:八进制")).Gap(px("space-2")).AlignItems(ui.Center).Padding(px("space-1"), px("space-1")).
-		Radius(px("radius-row")).Cursor(ui.CursorPointer).Tooltip("点击复制")
+	row := ui.Row(c.Key("ic:octal")).Gap(px("space-2")).AlignItems(ui.Center).Padding(px("space-1"), px("space-1")).
+		Radius(px("radius-row")).Cursor(ui.CursorPointer).Tooltip("Click to copy")
 	row.Children(func() {
-		ui.Text(c, "八进制").FontSize(fontBody).TextColor(tok(c, "muted")).Grow(1)
+		ui.Text(c, "Octal").FontSize(fontBody).TextColor(tok(c, "muted")).Grow(1)
 		inspValue(c, info.Perm())
 		inspValue(c, info.Octal()).Padding(px("space-0.5"), px("space-2")).Background(tok(c, "surface-100")).Radius(px("radius-row"))
 	})
 	if row.Clicked() {
-		a.copyText("八进制", info.Octal())
+		a.copyText("Octal", info.Octal())
 	}
 }
 
@@ -353,7 +355,7 @@ func (a *app) inspWrite(p *paneState, path string, op func() error) {
 		info, serr := finfo.Stat(path)
 		a.post(func() {
 			if err != nil {
-				a.status = "无法修改：" + err.Error()
+				a.status = "Unable to modify: " + err.Error()
 			}
 			if serr == nil && p.insp.path == path {
 				p.insp.info = info
@@ -366,14 +368,14 @@ func (a *app) inspWrite(p *paneState, path string, op func() error) {
 // fit the narrow column.
 func (a *app) inspShelfButtons(c *ui.Context) {
 	ui.Column(c).Gap(px("space-1")).Children(func() {
-		if faceButton(c.Key("insp-shelf-add"), "加入暂存架", "ink", false).Tooltip(a.keyTip("shelf.add", "加入暂存架")).Clicked() {
+		if faceButton(c.Key("insp-shelf-add"), "Add to Shelf", "ink", false).Tooltip(a.keyTip("shelf.add", "Add to Shelf")).Clicked() {
 			a.run("shelf.add")
 		}
-		label := "打开暂存架"
+		label := "Open Shelf"
 		if a.sh.show {
-			label = "关闭暂存架"
+			label = "Close Shelf"
 		}
-		if faceButton(c.Key("insp-shelf-toggle"), label, "ink", false).Tooltip(a.keyTip("shelf", "显示/隐藏暂存架")).Clicked() {
+		if faceButton(c.Key("insp-shelf-toggle"), label, "ink", false).Tooltip(a.keyTip("shelf", "Show/Hide Shelf")).Clicked() {
 			a.run("shelf")
 		}
 	})
@@ -394,4 +396,12 @@ func (a *app) fitInspector() {
 		dw = -dw
 	}
 	a.post(func() { a.growWindow(dw) })
+}
+
+// plural picks the singular or plural word for n.
+func plural(n int, one, many string) string {
+	if n == 1 {
+		return one
+	}
+	return many
 }

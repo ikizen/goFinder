@@ -60,7 +60,7 @@ type Runner func(name string, args ...string) error
 func Run(name string, args ...string) error {
 	out, err := exec.Command(name, args...).CombinedOutput()
 	if err != nil {
-		return fmt.Errorf("%w：%s", err, strings.TrimSpace(string(out)))
+		return fmt.Errorf("%w: %s", err, strings.TrimSpace(string(out)))
 	}
 	return nil
 }
@@ -79,13 +79,13 @@ func Copy(src, dstDir string, unquarantine bool, run Runner, trash func(string) 
 		return "", err
 	}
 	if !Bundle(src) {
-		return "", fmt.Errorf("不是可安装的应用包：%s", src)
+		return "", fmt.Errorf("Not an installable app bundle: %s", src)
 	}
 	name := filepath.Base(src)
 	dst = filepath.Join(dstDir, name)
 	check := func() error {
 		if _, e := os.Lstat(dst); e == nil {
-			return fmt.Errorf("%s 里已有 %s，未复制", dstDir, name)
+			return fmt.Errorf("%s already contains %s, not copied", dstDir, name)
 		} else if !errors.Is(e, fs.ErrNotExist) {
 			return e
 		}
@@ -103,9 +103,9 @@ func Copy(src, dstDir string, unquarantine bool, run Runner, trash func(string) 
 	payload := filepath.Join(staging, name)
 	defer func() {
 		if e := trash(staging); e != nil {
-			detail := fmt.Sprintf("暂存目录未能移到废纸篓：%s（%v）", staging, e)
+			detail := fmt.Sprintf("Could not move the staging folder to the Trash: %s (%v)", staging, e)
 			if err != nil {
-				err = fmt.Errorf("%w；%s", err, detail)
+				err = fmt.Errorf("%w; %s", err, detail)
 			} else {
 				err = errors.New(detail)
 			}
@@ -134,7 +134,7 @@ func Copy(src, dstDir string, unquarantine bool, run Runner, trash func(string) 
 
 func permissionError(dir string, err error) error {
 	if errors.Is(err, fs.ErrPermission) {
-		return fmt.Errorf("没有权限写入 %s：%w", dir, err)
+		return fmt.Errorf("No permission to write %s: %w", dir, err)
 	}
 	return err
 }

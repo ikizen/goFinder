@@ -14,7 +14,7 @@ import (
 // and a folder to add one's own to.
 var samples = map[string]string{
 	"Untitled.txt": "",
-	"Untitled.md":  "# 标题\n\n",
+	"Untitled.md":  "# Title\n\n",
 	".env":         "",
 	"AGENTS.md":    "# AGENTS.md\n\n",
 	"CLAUDE.md":    "@AGENTS.md\n",

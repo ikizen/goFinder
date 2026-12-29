@@ -20,7 +20,7 @@ func TestTrashUndoKeyAndFeedback(t *testing.T) {
 	p := filepath.Join(root, "notes.md")
 	a.trash(a.tab())
 	tt.Frame()
-	if !tt.HasText("已移到废纸篓 1 项") || len(a.undoSteps) != 1 {
+	if !tt.HasText("Moved 1 items to Trash") || len(a.undoSteps) != 1 {
 		t.Fatal(a.status, len(a.undoSteps))
 	}
 	tt.Key(ui.Cmd, ui.KeyZ)
@@ -32,16 +32,16 @@ func TestTrashUndoKeyAndFeedback(t *testing.T) {
 		t.Fatal("undo history", a.undoSteps)
 	}
 	a.helpOpen = true
-	a.helpQuery = "撤销"
+	a.helpQuery = "Undo"
 	tt.Frame()
-	if !tt.HasText("撤销文件操作") {
+	if !tt.HasText("Undo File Operation") {
 		t.Fatal("cheat sheet missing undo", tt.Texts())
 	}
 	if key := a.firstKey("undo"); key != keymap.MustParse("Cmd+Z").String() {
 		t.Fatal(key)
 	}
 	a.buildMenu()
-	if !strings.HasPrefix(a.menu.items["settings"].Label, "设置...") || roles["@undo"].covers != "undo" {
+	if !strings.HasPrefix(a.menu.items["settings"].Label, "Settings…") || roles["@undo"].covers != "undo" {
 		t.Fatal("menu wiring")
 	}
 }
@@ -54,14 +54,14 @@ func TestTrashPartialFailureAndRetryUndo(t *testing.T) {
 	a.tab().sel.Add(q)
 	sys.trashFail = map[string]error{q: errors.New("no permission")}
 	a.trash(a.tab())
-	if !strings.Contains(a.status, "已移到废纸篓 1 项；失败") || len(a.undoSteps) != 1 {
+	if !strings.Contains(a.status, "Moved 1 items to Trash; failed") || len(a.undoSteps) != 1 {
 		t.Fatal(a.status)
 	}
 	if err := os.WriteFile(p, []byte("keep"), 0600); err != nil {
 		t.Fatal(err)
 	}
 	a.undoFiles()
-	if len(a.undoSteps) != 1 || !strings.Contains(a.status, "失败") {
+	if len(a.undoSteps) != 1 || !strings.Contains(a.status, "fail") {
 		t.Fatal("conflict consumed history", a.status)
 	}
 	if err := os.Rename(p, p+".conflict"); err != nil {
@@ -119,7 +119,7 @@ func TestUndoNewCopyMoveRenameAndBusy(t *testing.T) {
 	}
 	a.fileOps = 1
 	a.undoFiles()
-	if a.toast != "有文件操作进行中" {
+	if a.toast != "A file operation is in progress" {
 		t.Fatal(a.toast)
 	}
 	a.fileOps = 0
@@ -242,7 +242,7 @@ func TestUndoInitializedFolderAndFailureBarrier(t *testing.T) {
 			a.undoFiles()
 			_, err := os.Stat(filepath.Join(root, "project"))
 			if fail {
-				if err != nil || len(a.undoSteps) != 1 || !strings.Contains(a.toast, "更早的操作已不可撤销") {
+				if err != nil || len(a.undoSteps) != 1 || !strings.Contains(a.toast, "earlier operations are no longer undoable") {
 					t.Fatal(err, a.status, a.toast)
 				}
 			} else if !os.IsNotExist(err) || len(a.undoSteps) != 0 {
@@ -292,7 +292,7 @@ func TestUndoMixedBarrierAndDialogPreserved(t *testing.T) {
 	}
 	a.undoSteps = []undoStep{{entries: []fileundo.Entry{e}, unavailable: 1}}
 	a.undoFiles()
-	if len(a.undoSteps) != 1 || len(a.undoSteps[0].entries) != 0 || !strings.Contains(a.status, "更早的操作已不可撤销") {
+	if len(a.undoSteps) != 1 || len(a.undoSteps[0].entries) != 0 || !strings.Contains(a.status, "the other 1 items couldn't be undone") {
 		t.Fatal(a.status)
 	}
 	a.openDialog(dlgNewFile, a.tab(), "draft.txt", "")

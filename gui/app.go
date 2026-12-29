@@ -145,7 +145,7 @@ const (
 )
 
 // blankTemplate is the new-file dialog's choice of no template.
-const blankTemplate = "空白文件"
+const blankTemplate = "Blank File"
 
 type app struct {
 	// vibrant is the sidebar material showing: the window has it and the
@@ -357,7 +357,7 @@ func (a *app) start() {
 func (a *app) setWarnings(w []string) {
 	a.warns = w
 	if len(w) > 0 {
-		a.status = fmt.Sprintf("快捷键或 config.json 有 %d 处未按原样生效，按 ? 查看", len(w))
+		a.status = fmt.Sprintf("%d shortcuts from keymap.json or config.json did not apply as written; press ? to see them", len(w))
 	}
 }
 
@@ -399,7 +399,7 @@ func (a *app) saveConfig() {
 	save, post := a.configSave(), a.post
 	a.async(func() {
 		if err := save(); err != nil {
-			post(func() { a.status = "无法保存 config.json：" + err.Error() })
+			post(func() { a.status = "Unable to save config.json: " + err.Error() })
 		}
 	})
 }
@@ -407,7 +407,7 @@ func (a *app) saveConfig() {
 // readOnly refuses a change inside an archive, saying so.
 func (a *app) readOnly(ts *tabState) bool {
 	if vfs.InZip(ts.t.Dir) {
-		a.status = "压缩包内只读：可以复制（" + a.firstKey("copy") + "）后到别处粘贴来解压"
+		a.status = "Read-only inside the archive: copy it (" + a.firstKey("copy") + ") and paste it elsewhere to extract"
 		return true
 	}
 	return false
@@ -514,14 +514,14 @@ func (a *app) openEntry(ts *tabState, e vfs.Entry) {
 		a.popup("app-install")
 	case appinstall.Bundle(e.Path):
 		if err := a.sys.Open(e.Path); err != nil {
-			a.status = "无法打开：" + err.Error()
+			a.status = "Unable to open: " + err.Error()
 		}
 	case vfs.IsPackage(e) && !isApp(e.Name) || vfs.IsArchive(e):
 		// Opened as Finder does: a package with its app, an archive with
 		// Archive Utility, which extracts it beside. 显示包内容 enters it.
 		// An app without Info.plist, which cannot open, is still entered.
 		if err := a.sys.Open(e.Path); err != nil {
-			a.status = "无法打开：" + err.Error()
+			a.status = "Unable to open: " + err.Error()
 		}
 	case e.IsDir:
 		a.navigate(ts, e.Path)
@@ -529,7 +529,7 @@ func (a *app) openEntry(ts *tabState, e vfs.Entry) {
 		a.openFromZip(e)
 	default:
 		if err := a.sys.Open(e.Path); err != nil {
-			a.status = "无法打开：" + err.Error()
+			a.status = "Unable to open: " + err.Error()
 		}
 	}
 }
@@ -550,7 +550,7 @@ func (a *app) openFromZip(e vfs.Entry) {
 	h := fnv.New64a()
 	h.Write([]byte(archive))
 	dst := filepath.Join(base, "zip", fmt.Sprintf("%x", h.Sum64()), filepath.FromSlash(inner))
-	a.status = "正在解压 " + e.Name + "…"
+	a.status = "Extracting " + e.Name + "…"
 	a.async(func() {
 		os.RemoveAll(dst)
 		err := os.MkdirAll(filepath.Dir(dst), 0o755)
@@ -562,9 +562,9 @@ func (a *app) openFromZip(e vfs.Entry) {
 		}
 		a.post(func() {
 			if err != nil {
-				a.status = "无法打开：" + err.Error()
+				a.status = "Unable to open: " + err.Error()
 			} else {
-				a.status = "已解压并打开 " + e.Name
+				a.status = "Extracted and opened " + e.Name
 			}
 		})
 	})
@@ -579,7 +579,7 @@ func (a *app) goTyped(ts *tabState, typed string) {
 	}
 	st, err := vfs.Stat(p)
 	if err != nil {
-		a.status = "找不到：" + p
+		a.status = "Not found: " + p
 		return
 	}
 	if st.IsDir {
@@ -600,10 +600,19 @@ func (a *app) reloadVisible() {
 	}
 }
 
+// copyMoveVerb gives the participle ("Copying") and past ("Copied") forms
+// of the copy/move verb for status messages.
+func copyMoveVerb(move bool) (ing, past string) {
+	if move {
+		return "Moving", "Moved"
+	}
+	return "Copying", "Copied"
+}
+
 // paste pastes into dst, ts's folder or one a side column shows.
 func (a *app) paste(ts *tabState, dst string) {
 	if len(a.clip) == 0 {
-		a.status = "没有复制或剪切的项目"
+		a.status = "Nothing copied or cut"
 		return
 	}
 	if !a.beginFileOp() {
@@ -611,15 +620,12 @@ func (a *app) paste(ts *tabState, dst string) {
 	}
 	srcs, cut := a.clip, a.clipCut
 	srcs = slices.Clone(srcs)
-	verb := "复制"
-	if cut {
-		verb = "移动"
-	}
-	a.status = fmt.Sprintf("正在%s %d 项…", verb, len(srcs))
+	ing, past := copyMoveVerb(cut)
+	a.status = fmt.Sprintf("%s %d items…", ing, len(srcs))
 	a.async(func() {
 		before := sourceInfo(srcs)
 		prog := func(done, total int, _ string) {
-			a.post(func() { a.status = fmt.Sprintf("正在%s %d/%d", verb, done, total) })
+			a.post(func() { a.status = fmt.Sprintf("%s %d/%d", ing, done, total) })
 		}
 		var out []string
 		var err error
@@ -631,9 +637,9 @@ func (a *app) paste(ts *tabState, dst string) {
 		step := transfers(srcs, out, before, cut)
 		a.post(func() {
 			if err != nil {
-				a.status = verb + "失败：" + err.Error()
+				a.status = ing + " failed: " + err.Error()
 			} else {
-				a.status = fmt.Sprintf("已%s %d 项", verb, len(out))
+				a.status = fmt.Sprintf("%s %d items", past, len(out))
 			}
 			if cut {
 				a.clip = nil
@@ -692,13 +698,13 @@ func (a *app) trash(ts *tabState) {
 			step.entries = append(step.entries, e)
 		}
 		a.post(func() {
-			a.status = fmt.Sprintf("已移到废纸篓 %d 项", n)
+			a.status = fmt.Sprintf("Moved %d items to Trash", n)
 			if failed != nil {
-				a.status += "；失败：" + failed.Error()
+				a.status += "; failed: " + failed.Error()
 			}
 			a.finishFileOp(step)
 			if n > 0 {
-				a.feedback(fmt.Sprintf("已移到废纸篓 %d 项", n))
+				a.feedback(fmt.Sprintf("Moved %d items to Trash", n))
 			}
 			ts.sel.Clear()
 			a.load(ts)
@@ -715,7 +721,7 @@ func (a *app) openDialog(kind int, ts *tabState, text, target string) {
 
 func (a *app) submitDialog() {
 	if a.undoing && (a.dlg == dlgRename || a.dlg == dlgNewFile || a.dlg == dlgNewFolder) {
-		a.feedback("正在撤销文件操作")
+		a.feedback("Undoing file operation")
 		return // keep the name and dialog so it can be submitted later
 	}
 	ts, name := a.dlgTab, strings.TrimSpace(a.dlgText)
@@ -725,7 +731,7 @@ func (a *app) submitDialog() {
 		a.cfg.Terminal, a.cfg.Editor = a.setTerm, a.setEditor
 		a.cfg.ConfirmTrash = a.setConfirm
 		a.cfg.NewFolderGit, a.cfg.NewFolderAgentFiles, a.cfg.NewFolderSkills = a.setFolder.Git, a.setFolder.AgentFiles, a.setFolder.Skills
-		a.status = fmt.Sprintf("终端：%s，编辑器：%s", a.cfg.Terminal, a.cfg.Editor)
+		a.status = fmt.Sprintf("Terminal: %s, Editor: %s", a.cfg.Terminal, a.cfg.Editor)
 		a.saveConfig()
 		return
 	}
@@ -789,7 +795,7 @@ func (a *app) submitDialog() {
 		}
 		a.post(func() {
 			if err != nil {
-				a.status = "失败：" + err.Error()
+				a.status = "Failed: " + err.Error()
 				a.finishFileOp(undoStep{})
 				return
 			}
@@ -812,7 +818,7 @@ func (a *app) submitDialog() {
 // newFileDialog asks for the new file's name and template. The templates
 // are listed off the main thread; until they arrive, it offers a blank file.
 func (a *app) newFileDialog(ts *tabState) {
-	a.openDialog(dlgNewFile, ts, "未命名.txt", "")
+	a.openDialog(dlgNewFile, ts, "Untitled.txt", "")
 	a.dlgTpls, a.dlgTpl, a.dlgTplSeen = nil, blankTemplate, blankTemplate
 	dir := a.tplDir
 	if dir == "" {
@@ -831,7 +837,7 @@ func (a *app) templateChosen() {
 	}
 	a.dlgTplSeen = a.dlgTpl
 	if a.dlgTpl == blankTemplate {
-		a.dlgText = "未命名.txt"
+		a.dlgText = "Untitled.txt"
 	} else {
 		a.dlgText = a.dlgTpl
 	}
@@ -852,12 +858,12 @@ func (a *app) runCommand(ts *tabState, id string) {
 	title := a.actionTitle(id)
 	sel := paths(ts.chosen())
 	if vfs.InZip(ts.t.Dir) && strings.Contains(cm.Command, "{selection}") {
-		a.status = "压缩包内的项目不能交给命令「" + title + "」"
+		a.status = "Items inside an archive can't be handed to the command “" + title + "”"
 		return
 	}
 	dir := vfs.RealDir(ts.t.Dir)
 	line := shellcmd.Expand(cm.Command, dir, sel)
-	a.status = "正在运行「" + title + "」…"
+	a.status = "Running “" + title + "”…"
 	a.async(func() {
 		out, err := a.sys.RunShell(dir, line)
 		a.post(func() {
@@ -865,12 +871,12 @@ func (a *app) runCommand(ts *tabState, id string) {
 				msg := err.Error()
 				if out != "" {
 					lines := strings.Split(out, "\n")
-					msg += "：" + lines[len(lines)-1]
+					msg += ": " + lines[len(lines)-1]
 				}
-				a.status = "命令「" + title + "」失败（" + msg + "）"
+				a.status = "Command “" + title + "” failed (" + msg + ")"
 				return
 			}
-			a.status = "已运行「" + title + "」"
+			a.status = "Ran “" + title + "”"
 			a.reloadVisible()
 		})
 	})
@@ -882,7 +888,7 @@ func (a *app) runCommand(ts *tabState, id string) {
 func (a *app) openPath(path string) {
 	st, err := os.Stat(path)
 	if err != nil {
-		a.status = "找不到：" + path
+		a.status = "Not found: " + path
 		return
 	}
 	dir := path
@@ -962,11 +968,11 @@ func (a *app) setFileViewer(on bool) {
 			a.setViewer = cur
 			switch {
 			case err != nil:
-				a.status = "无法更改默认文件浏览器：" + err.Error()
+				a.status = "Unable to change the default file browser: " + err.Error()
 			case on:
-				a.status = "已设为默认文件浏览器（注销重新登录或重启 Finder 后生效）"
+				a.status = "Set as the default file browser (takes effect after logout and login, or after restarting Finder)"
 			default:
-				a.status = "已恢复 Finder 为默认文件浏览器（注销重新登录或重启 Finder 后生效）"
+				a.status = "Finder restored as the default file browser (takes effect after logout and login, or after restarting Finder)"
 			}
 		})
 	})
@@ -993,7 +999,7 @@ func (a *app) settingsDialog() {
 			a.setApps = apps
 			a.bundleID, a.setViewer = id, viewer
 			if err != nil {
-				a.status = "无法列出已安装的应用：" + err.Error()
+				a.status = "Unable to list installed apps: " + err.Error()
 			}
 		})
 	})
@@ -1087,9 +1093,9 @@ func (a *app) run(id string) {
 	case "hidden":
 		ts.t.ToggleHidden()
 		if ts.t.ShowHidden {
-			a.feedback("已显示隐藏文件")
+			a.feedback("Hidden files shown")
 		} else {
-			a.feedback("已隐藏隐藏文件")
+			a.feedback("Hidden files hidden")
 		}
 		if ts.cursor >= len(ts.t.Entries()) {
 			ts.cursor = len(ts.t.Entries()) - 1
@@ -1161,7 +1167,7 @@ func (a *app) run(id string) {
 		a.filterOn, a.filterText, a.filterEat = true, ts.t.Filter, true
 	case "newfolder":
 		if !a.readOnly(ts) {
-			a.openDialog(dlgNewFolder, ts, "未命名文件夹", "")
+			a.openDialog(dlgNewFolder, ts, "Untitled Folder", "")
 		}
 	case "copypath":
 		ps := paths(ts.chosen())
@@ -1169,7 +1175,7 @@ func (a *app) run(id string) {
 			ps = []string{ts.t.Dir}
 		}
 		a.copyPathText(strings.Join(ps, "\n"))
-		a.feedback("已复制路径")
+		a.feedback("Path copied")
 	case "reveal":
 		if e, ok := ts.cursorEntry(); ok {
 			p := e.Path
@@ -1288,9 +1294,9 @@ func (a *app) popMenu(m *ui.Menu) {
 	switch a.pop {
 	case "app-install":
 		path := a.popApp
-		if m.Item("打开").Chosen() {
+		if m.Item("Open").Chosen() {
 			if err := a.sys.Open(path); err != nil {
-				a.status = "无法打开：" + err.Error()
+				a.status = "Unable to open: " + err.Error()
 			}
 		}
 		a.installItems(m, path)
@@ -1302,7 +1308,7 @@ func (a *app) popMenu(m *ui.Menu) {
 			}
 		}
 		m.Separator()
-		if m.Item("降序").Checked(ts.sort.Descending).Chosen() {
+		if m.Item("Descending").Checked(ts.sort.Descending).Chosen() {
 			a.setSort(ts, ts.sort.Column, !ts.sort.Descending)
 			a.wantFocus = true
 		}
@@ -1359,9 +1365,9 @@ func (a *app) filterBox(c *ui.Context, ts *tabState) {
 	fb := ui.Row(c.Key("filterbox")).Margin(0, 6, 4, 6).Gap(px("space-1.5")).Padding(0, px("space-2")).Height(capsuleH).AlignItems(ui.Center).
 		Background(tok(c, "surface-100")).Radius(px("radius-pill")).Font(a.listFont()).FontSize(float32(a.listSize()))
 	fb.Children(func() {
-		ui.Text(c, "过滤").Font("").FontSize(12).TextColor(tok(c, "muted")).Shrink(0)
-		in := ui.TextInputBase(c.Key("filter"), &a.filterText).Label("过滤").Placeholder("名称含…（有大写字母时区分大小写）").AutoFocus().Grow(1)
-		ui.Text(c, fmt.Sprintf("%d 项", len(ts.t.Entries()))).Font("").FontSize(11).TextColor(tok(c, "muted")).SingleLine().Shrink(0)
+		ui.Text(c, "Filter").Font("").FontSize(12).TextColor(tok(c, "muted")).Shrink(0)
+		in := ui.TextInputBase(c.Key("filter"), &a.filterText).Label("Filter").Placeholder("Name contains… (case-sensitive when it has uppercase letters)").AutoFocus().Grow(1)
+		ui.Text(c, fmt.Sprintf("%d items", len(ts.t.Entries()))).Font("").FontSize(11).TextColor(tok(c, "muted")).SingleLine().Shrink(0)
 		switch {
 		case in.Submitted():
 			a.filterOn = false
@@ -1382,5 +1388,5 @@ func (a *app) copyPathText(s string) {
 		a.svc.WriteClipboard(s)
 	}
 	a.copied = s
-	a.status = "已复制路径"
+	a.status = "Path copied"
 }

@@ -20,9 +20,9 @@ func (a *app) folderSkillsCaption() string {
 	item, ok := a.defaultAgentItem()
 	path := projectinit.SkillsDir(item.ID) + "/"
 	if !ok {
-		return "创建 " + path
+		return "Create " + path
 	}
-	return fmt.Sprintf("按默认 Agent（%s）创建 %s", item.Name, path)
+	return fmt.Sprintf("Create %s with the default Agent (%s)", path, item.Name)
 }
 
 func (a *app) initializeFolder(dir string, opts projectinit.Options, remember bool) {
@@ -59,7 +59,7 @@ func (a *app) initializeFolder(dir string, opts projectinit.Options, remember bo
 		status := folderInitStatus(dir, results)
 		if save != nil {
 			if err := save(); err != nil {
-				status += "；本次选择未能保存：" + err.Error()
+				status += "; this choice could not be saved: " + err.Error()
 			}
 		}
 		post(func() {
@@ -81,23 +81,23 @@ func folderInitStatus(dir string, results []projectinit.Result) string {
 	for _, r := range results {
 		switch {
 		case r.Err != nil:
-			details = append(details, r.Name+"："+r.Err.Error())
+			details = append(details, r.Name+": "+r.Err.Error())
 		case r.Skipped:
-			details = append(details, r.Name+" 已存在，已跳过")
+			details = append(details, r.Name+" already exists, skipped")
 		default:
 			done++
 		}
 	}
-	prefix := "初始化完成"
+	prefix := "Initialization complete"
 	if len(details) > 0 {
-		prefix = "初始化部分完成"
+		prefix = "Initialization partially complete"
 		if done == 0 {
-			prefix = "初始化未完成"
+			prefix = "Initialization incomplete"
 		}
 	}
-	s := fmt.Sprintf("已创建 %s，%s", filepath.Base(dir), prefix)
+	s := fmt.Sprintf("Created %s, %s", filepath.Base(dir), prefix)
 	if len(details) > 0 {
-		s += "：" + strings.Join(details, "；")
+		s += ": " + strings.Join(details, "; ")
 	}
 	return s
 }

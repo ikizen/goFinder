@@ -47,7 +47,7 @@ func thumbSetup(t *testing.T, name string) (*app, *ui.Tester, *fakeSys, string) 
 func TestQuickLookThumbnail(t *testing.T) {
 	a, tt, fs, root := thumbSetup(t, "doc.pdf")
 	pv := &a.panes[0].pv
-	if !pv.ql || len(fs.thumbs) != 0 || !tt.HasText("正在生成预览…") {
+	if !pv.ql || len(fs.thumbs) != 0 || !tt.HasText("Generating preview…") {
 		t.Fatalf("before the delay: ql %v thumbs %v", pv.ql, fs.thumbs)
 	}
 	tt.Advance(qlDelay + 10*time.Millisecond)
@@ -98,7 +98,7 @@ func TestQuickLookFails(t *testing.T) {
 	tt.Advance(time.Second)
 	tt.Frame()
 	pv := &a.panes[0].pv
-	if len(fs.thumbs) != 1 || pv.ql || pv.kind == pvImage || !tt.HasText("deck.key") || tt.HasText("正在生成预览…") {
+	if len(fs.thumbs) != 1 || pv.ql || pv.kind == pvImage || !tt.HasText("deck.key") || tt.HasText("Generating preview…") {
 		t.Fatalf("failure: thumbs %v ql %v kind %d %q", fs.thumbs, pv.ql, pv.kind, tt.Texts())
 	}
 	if a.nerd && !tt.HasText("") { // the icon instead
@@ -190,7 +190,7 @@ func countText(tt *ui.Tester, s string) int {
 
 func TestInspectorFile(t *testing.T) {
 	a, tt, _, root := setup(t)
-	if a.showPreview || tt.HasText("八进制") {
+	if a.showPreview || tt.HasText("Octal") {
 		t.Fatal("the inspector is on by default")
 	}
 	goTo(t, a, tt, "notes.md")
@@ -201,7 +201,7 @@ func TestInspectorFile(t *testing.T) {
 	if !a.showPreview {
 		t.Fatal("⌘⌥P did not show the inspector")
 	}
-	for _, s := range []string{"Markdown 文稿 - 14 B", "通用", "大小", "14 B（14 字节）", "创建时间", "修改时间", "扩展名", "隐藏扩展名", "隐藏", "权限", "八进制", "rw-r--r--", "644", "所有者", "组", "锁定", "路径", filepath.Join(root, "notes.md")} {
+	for _, s := range []string{"Markdown Document - 14 B", "General", "Size", "14 B (14 bytes)", "Created", "Modified", "Extension", "Hide Extension", "Hidden", "Permissions", "Octal", "rw-r--r--", "644", "Owner", "Group", "Locked", "Path", filepath.Join(root, "notes.md")} {
 		if !tt.HasText(s) && countText(tt, s) == 0 {
 			t.Errorf("inspector lacks %q", s)
 		}
@@ -210,7 +210,7 @@ func TestInspectorFile(t *testing.T) {
 	if n := countText(tt, "hello notes.md"); n != 1 {
 		t.Fatalf("text shown %d times: %q", n, tt.Texts())
 	}
-	if a.actionTitle("preview") != "检查器" {
+	if a.actionTitle("preview") != "Inspector" {
 		t.Fatalf("title %q", a.actionTitle("preview"))
 	}
 }
@@ -223,16 +223,16 @@ func TestInspectorFolder(t *testing.T) {
 	if cursorName(a) != "alpha" {
 		t.Fatalf("cursor %q", cursorName(a))
 	}
-	if !tt.HasText("2 项（文件 1 · 文件夹 1）") || !tt.HasText("22 B") || countText(tt, "rwx") == 0 {
+	if !tt.HasText("2 items (1 file · 1 folder)") || !tt.HasText("22 B") || countText(tt, "rwx") == 0 {
 		t.Fatalf("folder: %q", tt.Texts())
 	}
-	if tt.HasText("隐藏扩展名") {
+	if tt.HasText("Hide Extension") {
 		t.Fatalf("a folder shows counts, not a file's size: %q", tt.Texts())
 	}
 	// Several chosen: their count and size.
 	tt.Key(ui.Cmd, ui.KeyA)
 	tt.Frame()
-	if countText(tt, "已选 5 项") == 0 {
+	if countText(tt, "5 items selected") == 0 {
 		t.Fatalf("selection: %q", tt.Texts())
 	}
 }
@@ -313,13 +313,13 @@ func fontApp(t *testing.T, status int) (*app, *ui.Tester, string, *[]string, *[]
 
 func TestFontNoticeAndDownload(t *testing.T) {
 	a, tt, dir, got, registered := fontApp(t, http.StatusOK)
-	if !tt.HasText("未安装 JetBrains Mono Nerd Font") || !tt.HasText("下载") {
+	if !tt.HasText("Not installed: JetBrains Mono Nerd Font") || !tt.HasText("Download") {
 		t.Fatalf("no notice: %q", tt.Texts())
 	}
 	if len(*got) != 0 {
 		t.Fatal("downloaded before asked")
 	}
-	if err := tt.Click("下载"); err != nil {
+	if err := tt.Click("Download"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
@@ -334,7 +334,7 @@ func TestFontNoticeAndDownload(t *testing.T) {
 	if len(*registered) != 2 || !strings.HasPrefix((*registered)[0], "JetBrainsMono Nerd Font Mono:") {
 		t.Fatalf("registered %v", *registered)
 	}
-	if !a.font.have["jetbrains"] || !a.nerd || a.font.busy || tt.HasText("未安装 JetBrains Mono Nerd Font") || !tt.HasText("JetBrainsMono Nerd Font Mono · 13pt（已安装）") {
+	if !a.font.have["jetbrains"] || !a.nerd || a.font.busy || tt.HasText("Not installed: JetBrains Mono Nerd Font") || !tt.HasText("JetBrainsMono Nerd Font Mono · 13pt (installed)") {
 		t.Fatalf("after: %+v %q", a.font, tt.Texts())
 	}
 }
@@ -343,7 +343,7 @@ func TestFontDownloadFails(t *testing.T) {
 	a, tt, dir, _, registered := fontApp(t, http.StatusNotFound)
 	a.downloadFont()
 	tt.Frame()
-	if a.font.busy || a.font.have["jetbrains"] || !strings.Contains(a.font.err, "HTTP 404") || !tt.HasText("重试") || len(*registered) != 0 {
+	if a.font.busy || a.font.have["jetbrains"] || !strings.Contains(a.font.err, "HTTP 404") || !tt.HasText("Retry") || len(*registered) != 0 {
 		t.Fatalf("failure: %+v %q", a.font, tt.Texts())
 	}
 	if es, _ := os.ReadDir(dir); len(es) != 0 {
@@ -363,12 +363,12 @@ func TestFontNoticeHiddenWhenInstalled(t *testing.T) {
 	a, tt, _, _, _ := fontApp(t, http.StatusOK)
 	a.font.have = map[string]bool{"jetbrains": true}
 	tt.Frame()
-	if tt.HasText("未安装 JetBrains Mono Nerd Font") {
+	if tt.HasText("Not installed: JetBrains Mono Nerd Font") {
 		t.Fatal("notice shown with the font installed")
 	}
 	a.font.checked, a.font.have = false, nil
 	tt.Frame()
-	if tt.HasText("未安装 JetBrains Mono Nerd Font") {
+	if tt.HasText("Not installed: JetBrains Mono Nerd Font") {
 		t.Fatal("notice shown before the fonts were looked through")
 	}
 }
@@ -386,10 +386,10 @@ func TestOpenMonoFont(t *testing.T) {
 	a, tt, dir, got, registered := fontApp(t, http.StatusOK)
 	a.cfg.ListFont = "openmono"
 	tt.Frame()
-	if !tt.HasText("未安装 OpenMono Nerd") || !strings.HasPrefix(a.listFont(), "OpenMono Nerd, JetBrainsMono Nerd Font Mono") {
+	if !tt.HasText("Not installed: OpenMono Nerd") || !strings.HasPrefix(a.listFont(), "OpenMono Nerd, JetBrainsMono Nerd Font Mono") {
 		t.Fatalf("notice %q, font %q", tt.Texts(), a.listFont())
 	}
-	if err := tt.Click("下载"); err != nil {
+	if err := tt.Click("Download"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
@@ -402,7 +402,7 @@ func TestOpenMonoFont(t *testing.T) {
 	if len(*registered) != 2 || !strings.HasPrefix((*registered)[0], "OpenMono Nerd:") || !a.font.have["openmono"] || a.font.have["jetbrains"] {
 		t.Fatalf("after: %v %+v", *registered, a.font)
 	}
-	if !tt.HasText("OpenMono Nerd · 13pt（已安装）") {
+	if !tt.HasText("OpenMono Nerd · 13pt (installed)") {
 		t.Fatalf("settings: %q", tt.Texts())
 	}
 }
@@ -460,7 +460,7 @@ func TestQuickLook(t *testing.T) {
 
 // The status bar says 快速查看 for Space.
 func TestQuickLookHint(t *testing.T) {
-	if hintTitles["quicklook"] != "快速查看" {
+	if hintTitles["quicklook"] != "Quick Look" {
 		t.Fatal("hint title")
 	}
 }
@@ -471,11 +471,11 @@ func TestCopyKillFinder(t *testing.T) {
 	tt.Key(ui.Cmd, ui.KeyComma)
 	tt.Frame()
 	scrollSettings(tt)
-	if err := tt.Click("复制命令"); err != nil {
+	if err := tt.Click("Copy Command"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
-	if a.status != "已复制，粘贴到终端运行" || len(fs.shells) != 0 {
+	if a.status != "Copied — paste it in the terminal to run" || len(fs.shells) != 0 {
 		t.Fatalf("status %q shells %q", a.status, fs.shells)
 	}
 	if killFinderCmd != "killall Finder" {
@@ -488,11 +488,11 @@ func TestFullDiskAccess(t *testing.T) {
 	a, tt, fs, _ := setupWith(t, testConfig(), "")
 	tt.Key(ui.Cmd, ui.KeyComma)
 	tt.Frame()
-	if !tt.HasText("未授权") {
+	if !tt.HasText("Not authorized") {
 		t.Fatalf("texts %q", tt.Texts())
 	}
 	scrollSettings(tt)
-	if err := tt.Click("打开系统设置"); err != nil {
+	if err := tt.Click("Open System Settings"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
@@ -504,7 +504,7 @@ func TestFullDiskAccess(t *testing.T) {
 	tt.Frame()
 	tt.Key(ui.Cmd, ui.KeyComma)
 	tt.Frame()
-	if !tt.HasText("已授权") {
+	if !tt.HasText("Authorized") {
 		t.Fatalf("texts %q", tt.Texts())
 	}
 }
@@ -533,11 +533,11 @@ func TestProbeFullDiskAccess(t *testing.T) {
 
 func TestFormatFinderOpenErr(t *testing.T) {
 	got := formatFinderOpenErr(errors.New("exit status 1: Not authorized to send Apple events to Finder. (-1743)"))
-	if !strings.Contains(got, "系统与应用保护覆盖") || !strings.Contains(got, "自动化") {
+	if !strings.Contains(got, "App Management") || !strings.Contains(got, "Automation") {
 		t.Fatalf("unexpected message: %q", got)
 	}
 	other := formatFinderOpenErr(errors.New("boom"))
-	if other != "无法用 Finder 打开：boom" {
+	if other != "Unable to open with Finder: boom" {
 		t.Fatalf("unexpected fallback: %q", other)
 	}
 }
@@ -553,21 +553,21 @@ func TestPreviewImageRotate(t *testing.T) {
 	tt.Frame()
 	goTo(t, a, tt, "pic.png")
 	tt.Frame()
-	if !tt.HasText("逆时针旋转") || !tt.HasText("顺时针旋转") {
+	if !tt.HasText("Rotate Counterclockwise") || !tt.HasText("Rotate Clockwise") {
 		t.Fatalf("rotate buttons missing: %q", tt.Texts())
 	}
-	if err := tt.Click("顺时针旋转"); err != nil {
+	if err := tt.Click("Rotate Clockwise"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
-	if err := tt.Click("逆时针旋转"); err != nil {
+	if err := tt.Click("Rotate Counterclockwise"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
 	if len(fs.rotated) != 2 || fs.rotated[0] != [2]string{imgPath, "cw"} || fs.rotated[1] != [2]string{imgPath, "ccw"} {
 		t.Fatalf("rotated calls = %v", fs.rotated)
 	}
-	if a.status != "已逆时针旋转并保存" {
+	if a.status != "Rotated counterclockwise and saved" {
 		t.Fatalf("status = %q", a.status)
 	}
 }

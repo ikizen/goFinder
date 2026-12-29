@@ -26,25 +26,25 @@ func InitGit(dir string) error {
 func initGit(dir string, executor gitExecutor) error {
 	bin, err := executor.lookPath("git")
 	if err != nil {
-		return fmt.Errorf("未找到 Git，已跳过 Git 初始化")
+		return fmt.Errorf("Git not found; skipped Git initialization")
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), gitTimeout)
 	defer cancel()
 	if bin == "/usr/bin/git" {
 		if _, err := executor.output(ctx, dir, "/usr/bin/xcode-select", "-p"); err != nil {
-			return fmt.Errorf("未安装命令行工具，已跳过 Git 初始化")
+			return fmt.Errorf("Command line tools not installed; skipped Git initialization")
 		}
 	}
 	out, err := executor.output(ctx, dir, bin, "init")
 	if ctx.Err() != nil || errors.Is(err, context.DeadlineExceeded) {
-		return fmt.Errorf("Git 初始化超时（5 秒）")
+		return fmt.Errorf("Git initialization timed out (5 s)")
 	}
 	if err != nil {
 		detail := strings.TrimSpace(string(out))
 		if detail == "" {
 			detail = err.Error()
 		}
-		return fmt.Errorf("Git 初始化失败：%s", detail)
+		return fmt.Errorf("Git initialization failed: %s", detail)
 	}
 	return nil
 }

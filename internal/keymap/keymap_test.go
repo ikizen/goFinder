@@ -109,7 +109,7 @@ func TestOverrideConflicts(t *testing.T) {
 	if len(km.KeysFor("trash")) != 0 {
 		t.Fatal("trash kept the key it lost")
 	}
-	want := []string{"「Move to Trash」", "未知动作 \"nope\"", "Hyper"}
+	want := []string{"\u201cMove to Trash\u201d", "Unknown action \"nope\"", "Hyper"}
 	for _, s := range want {
 		found := false
 		for _, x := range w {
@@ -121,7 +121,7 @@ func TestOverrideConflicts(t *testing.T) {
 	}
 	// Two overrides asking for one key: the first in action order wins.
 	w = km.Override(map[string][]string{"tab.new": {"F5"}, "help": {"F5"}})
-	if id, _ := km.Lookup(MustParse("F5")); id != "tab.new" || len(w) != 1 || !strings.Contains(w[0], "「Shortcuts」") {
+	if id, _ := km.Lookup(MustParse("F5")); id != "tab.new" || len(w) != 1 || !strings.Contains(w[0], "“Shortcuts”") {
 		t.Fatalf("F5 → %q, warnings %q", id, w)
 	}
 }

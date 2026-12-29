@@ -140,7 +140,7 @@ var tinyPNG = func() []byte {
 }()
 
 func (f *fakeSys) RunsScripts(app string) bool { return app != "NoScripts" }
-func (f *fakeSys) BundleID() string            { return "io.github.aoyamashou.gofinder" }
+func (f *fakeSys) BundleID() string            { return "io.github.ikizen.gofinder.english" }
 func (f *fakeSys) InstalledApps() ([]string, error) {
 	return []string{"Ghostty", "Terminal", "Visual Studio Code", "Zed"}, nil
 }
@@ -214,12 +214,12 @@ func TestHintsFollowModifiers(t *testing.T) {
 	has := func(s string) bool {
 		return slices.ContainsFunc(tt.Texts(), func(x string) bool { return strings.Contains(x, s) })
 	}
-	if !tt.HasText("新文件夹") || !tt.HasText("新文件") || has("⌘R") {
+	if !tt.HasText("New Folder") || !tt.HasText("New File") || has("⌘R") {
 		t.Fatalf("default hints: %q", tt.Texts())
 	}
 	tt.HoldModifiers(ui.Cmd)
 	tt.Frame()
-	if !tt.HasText("⌘R") || !tt.HasText("刷新") || has("⇧⌘H") {
+	if !tt.HasText("⌘R") || !tt.HasText("Refresh") || has("⇧⌘H") {
 		t.Fatalf("Cmd hints: %q", tt.Texts())
 	}
 	tt.HoldModifiers(0)
@@ -229,12 +229,12 @@ func TestHelpSheet(t *testing.T) {
 	a, tt, _, _ := setup(t)
 	tt.Key(ui.Shift, ui.KeySlash)
 	tt.Frame()
-	if !a.helpOpen || !tt.HasText("速查表（Esc 关闭）") || !tt.HasText("移到废纸篓") {
+	if !a.helpOpen || !tt.HasText("Cheat Sheet (Esc to close)") || !tt.HasText("Move to Trash") {
 		t.Fatalf("help not shown: open=%v %q", a.helpOpen, tt.Texts())
 	}
-	tt.Type("废纸")
+	tt.Type("Trash")
 	tt.Frame()
-	if tt.HasText("新建标签页") {
+	if !tt.HasText("Move to Trash") || tt.HasText("Next Workspace") {
 		t.Fatal("filter did not narrow the sheet")
 	}
 	tt.Key(0, ui.KeyEscape) // clears the search
@@ -310,17 +310,17 @@ func TestRenameNewTrash(t *testing.T) {
 	tt.Frame()
 	tt.Key(0, ui.KeyEnter)
 	tt.Frame()
-	if st, err := os.Stat(filepath.Join(root, "未命名文件夹")); err != nil || !st.IsDir() {
+	if st, err := os.Stat(filepath.Join(root, "Untitled Folder")); err != nil || !st.IsDir() {
 		t.Fatalf("new folder: %v", err)
 	}
-	if cursorName(a) != "未命名文件夹" {
+	if cursorName(a) != "Untitled Folder" {
 		t.Fatalf("cursor on %q", cursorName(a))
 	}
 	tt.Key(ui.Cmd, ui.KeyBackspace)
 	tt.Frame()
 	tt.Key(0, ui.KeyEnter) // the confirmation
 	tt.Frame()
-	if len(fs.trashed) != 1 || filepath.Base(fs.trashed[0]) != "未命名文件夹" {
+	if len(fs.trashed) != 1 || filepath.Base(fs.trashed[0]) != "Untitled Folder" {
 		t.Fatalf("trashed %v", fs.trashed)
 	}
 	tt.Key(ui.Cmd|ui.Alt, ui.KeyT)

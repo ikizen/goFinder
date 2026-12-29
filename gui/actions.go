@@ -15,69 +15,69 @@ import (
 // Actions with Hint show in the status bar when no modifier is held.
 func actions() []keymap.Action {
 	as := []keymap.Action{
-		{ID: "cursor.up", Title: "光标上移", Group: "浏览"},
-		{ID: "cursor.down", Title: "光标下移", Group: "浏览"},
-		{ID: "open", Title: "打开 / 进入", Group: "浏览"},
-		{ID: "up", Title: "上级目录", Group: "浏览"},
-		{ID: "back", Title: "后退", Group: "浏览"},
-		{ID: "forward", Title: "前进", Group: "浏览"},
-		{ID: "refresh", Title: "刷新", Group: "浏览"},
-		{ID: "hidden", Title: "显示隐藏文件", Group: "浏览"},
-		{ID: "sortmenu", Title: "排序方式…", Group: "浏览"},
-		{ID: "addr", Title: "前往（输入路径）", Group: "浏览"},
+		{ID: "cursor.up", Title: "Cursor Up", Group: "Browse"},
+		{ID: "cursor.down", Title: "Cursor Down", Group: "Browse"},
+		{ID: "open", Title: "Open / Enter", Group: "Browse"},
+		{ID: "up", Title: "Parent Folder", Group: "Browse"},
+		{ID: "back", Title: "Back", Group: "Browse"},
+		{ID: "forward", Title: "Forward", Group: "Browse"},
+		{ID: "refresh", Title: "Refresh", Group: "Browse"},
+		{ID: "hidden", Title: "Show Hidden Files", Group: "Browse"},
+		{ID: "sortmenu", Title: "Sort By…", Group: "Browse"},
+		{ID: "addr", Title: "Go To (Type a Path)", Group: "Browse"},
 
-		{ID: "go.start", Title: "回到起点", Group: "跳转", Hint: true},
-		{ID: "go.home", Title: "主目录", Group: "跳转"},
-		{ID: "go.desktop", Title: "桌面", Group: "跳转"},
-		{ID: "go.downloads", Title: "下载", Group: "跳转"},
-		{ID: "go.documents", Title: "文稿", Group: "跳转"},
-		{ID: "go.apps", Title: "应用程序", Group: "跳转"},
-		{ID: "fav.add", Title: "收藏当前文件夹", Group: "跳转"},
-		{ID: "fav.remove", Title: "从收藏夹移除当前文件夹", Group: "跳转"},
+		{ID: "go.start", Title: "Back to Start", Group: "Go", Hint: true},
+		{ID: "go.home", Title: "Home", Group: "Go"},
+		{ID: "go.desktop", Title: "Desktop", Group: "Go"},
+		{ID: "go.downloads", Title: "Downloads", Group: "Go"},
+		{ID: "go.documents", Title: "Documents", Group: "Go"},
+		{ID: "go.apps", Title: "Applications", Group: "Go"},
+		{ID: "fav.add", Title: "Favorite Current Folder", Group: "Go"},
+		{ID: "fav.remove", Title: "Remove Current Folder from Favorites", Group: "Go"},
 
-		{ID: "filter", Title: "过滤当前文件夹", Group: "选择", Hint: true},
-		{ID: "quicklook", Title: "快速查看", Group: "选择", Hint: true},
-		{ID: "select.all", Title: "全选", Group: "选择"},
-		{ID: "select.none", Title: "取消选择", Group: "选择"},
+		{ID: "filter", Title: "Filter Current Folder", Group: "Select", Hint: true},
+		{ID: "quicklook", Title: "Quick Look", Group: "Select", Hint: true},
+		{ID: "select.all", Title: "Select All", Group: "Select"},
+		{ID: "select.none", Title: "Deselect All", Group: "Select"},
 
-		{ID: "copy", Title: "复制", Group: "文件", Hint: true},
-		{ID: "copypath", Title: "复制路径", Group: "文件", Hint: true},
-		{ID: "cut", Title: "剪切", Group: "文件", Hint: true},
-		{ID: "paste", Title: "粘贴", Group: "文件", Hint: true},
-		{ID: "undo", Title: "撤销文件操作", Group: "文件"},
-		{ID: "newfolder", Title: "新建文件夹", Group: "文件", Hint: true},
-		{ID: "newfile", Title: "新建文件", Group: "文件", Hint: true},
-		{ID: "rename", Title: "重命名", Group: "文件", Hint: true},
-		{ID: "trash", Title: "移到废纸篓", Group: "文件", Hint: true},
-		{ID: "reveal", Title: "在 Finder 中显示", Group: "文件"},
-		{ID: "finder", Title: "使用 Finder 打开", Group: "文件"},
-		{ID: "terminal", Title: "在终端中打开", Group: "文件"},
-		{ID: "editor", Title: "在编辑器中打开", Group: "文件"},
-		{ID: "agent", Title: "在这里打开默认 Agent", Group: "文件", Hint: true},
-		{ID: "settings", Title: "设置...", Group: "文件"},
+		{ID: "copy", Title: "Copy", Group: "File", Hint: true},
+		{ID: "copypath", Title: "Copy Path", Group: "File", Hint: true},
+		{ID: "cut", Title: "Cut", Group: "File", Hint: true},
+		{ID: "paste", Title: "Paste", Group: "File", Hint: true},
+		{ID: "undo", Title: "Undo File Operation", Group: "File"},
+		{ID: "newfolder", Title: "New Folder", Group: "File", Hint: true},
+		{ID: "newfile", Title: "New File", Group: "File", Hint: true},
+		{ID: "rename", Title: "Rename", Group: "File", Hint: true},
+		{ID: "trash", Title: "Move to Trash", Group: "File", Hint: true},
+		{ID: "reveal", Title: "Reveal in Finder", Group: "File"},
+		{ID: "finder", Title: "Open with Finder", Group: "File"},
+		{ID: "terminal", Title: "Open in Terminal", Group: "File"},
+		{ID: "editor", Title: "Open in Editor", Group: "File"},
+		{ID: "agent", Title: "Open the default Agent here", Group: "File", Hint: true},
+		{ID: "settings", Title: "Settings…", Group: "File"},
 
-		{ID: "ws.next", Title: "下一个工作区", Group: "工作区与窗格"},
-		{ID: "ws.prev", Title: "上一个工作区", Group: "工作区与窗格"},
-		{ID: "pane.switch", Title: "切换窗格", Group: "工作区与窗格"},
+		{ID: "ws.next", Title: "Next Workspace", Group: "Workspaces & Panes"},
+		{ID: "ws.prev", Title: "Previous Workspace", Group: "Workspaces & Panes"},
+		{ID: "pane.switch", Title: "Switch Pane", Group: "Workspaces & Panes"},
 
-		{ID: "layout.dual", Title: "左右分栏布局", Group: "布局"},
-		{ID: "layout.columns", Title: "三列布局（上级/当前/预览）", Group: "布局"},
-		{ID: "layout.rows", Title: "上下分栏布局", Group: "布局"},
-		{ID: "gallery", Title: "图库预览", Group: "布局"},
-		{ID: "preview", Title: "检查器", Group: "布局"},
-		{ID: "sidebar", Title: "显示/隐藏侧边栏", Group: "布局"},
-		{ID: "workspace", Title: "工作区…", Group: "工作区与窗格"},
+		{ID: "layout.dual", Title: "Side-by-Side Layout", Group: "Layout"},
+		{ID: "layout.columns", Title: "Three-Column Layout (Parent/Current/Preview)", Group: "Layout"},
+		{ID: "layout.rows", Title: "Top-and-Bottom Layout", Group: "Layout"},
+		{ID: "gallery", Title: "Gallery View", Group: "Layout"},
+		{ID: "preview", Title: "Inspector", Group: "Layout"},
+		{ID: "sidebar", Title: "Show/Hide Sidebar", Group: "Layout"},
+		{ID: "workspace", Title: "Workspaces…", Group: "Workspaces & Panes"},
 
-		{ID: "shelf.add", Title: "把选中项加入暂存架", Group: "暂存架"},
-		{ID: "shelf", Title: "显示/隐藏暂存架", Group: "暂存架"},
-		{ID: "shelf.copy", Title: "把暂存架复制到当前文件夹", Group: "暂存架"},
-		{ID: "shelf.move", Title: "把暂存架移动到当前文件夹", Group: "暂存架"},
-		{ID: "shelf.clear", Title: "清空暂存架", Group: "暂存架"},
+		{ID: "shelf.add", Title: "Add Selected Items to Shelf", Group: "Shelf"},
+		{ID: "shelf", Title: "Show/Hide Shelf", Group: "Shelf"},
+		{ID: "shelf.copy", Title: "Copy Shelf to Current Folder", Group: "Shelf"},
+		{ID: "shelf.move", Title: "Move Shelf to Current Folder", Group: "Shelf"},
+		{ID: "shelf.clear", Title: "Clear Shelf", Group: "Shelf"},
 
-		{ID: "help", Title: "速查表", Group: "帮助", Hint: true},
+		{ID: "help", Title: "Cheat Sheet", Group: "Help", Hint: true},
 	}
 	for i := 1; i <= 9; i++ {
-		as = append(as, keymap.Action{ID: fmt.Sprintf("ws.%d", i), Title: fmt.Sprintf("第 %d 个工作区", i), Group: "工作区与窗格"})
+		as = append(as, keymap.Action{ID: fmt.Sprintf("ws.%d", i), Title: fmt.Sprintf("Workspace %d", i), Group: "Workspaces & Panes"})
 	}
 	return as
 }
@@ -174,10 +174,10 @@ var defaultMenu = []string{
 // menuTitles are shorter titles for menus and the toolbar; other actions
 // show their own title.
 var menuTitles = map[string]string{
-	"open": "打开", "copypath": "复制路径", "reveal": "在 Finder 中显示", "shelf.add": "加入暂存架",
-	"workspace": "工作区…", "back": "‹ 后退", "forward": "前进 ›",
-	"up": "↑ 上级", "layout.dual": "左右",
-	"layout.columns": "三列", "layout.rows": "上下", "preview": "检查器",
+	"open": "Open", "copypath": "Copy Path", "reveal": "Reveal in Finder", "shelf.add": "Add to Shelf",
+	"workspace": "Workspaces…", "back": "‹ Back", "forward": "Forward ›",
+	"up": "↑ Parent", "layout.dual": "Side-by-Side",
+	"layout.columns": "Three Columns", "layout.rows": "Rows", "preview": "Inspector",
 }
 
 func (a *app) actionTitle(id string) string {
@@ -201,7 +201,7 @@ func buildKeymap(cfg config, kmPath string) (*keymap.Keymap, map[string][]string
 	if kmPath != "" {
 		var err error
 		if file, err = keymap.ReadOverrides(kmPath); err != nil {
-			warns = append(warns, "keymap.json 读取失败，未使用："+err.Error())
+			warns = append(warns, "Failed to read keymap.json, not applied: "+err.Error())
 		}
 	}
 	km, w := keymapWithOverrides(cfg, file)
@@ -218,17 +218,17 @@ func keymapWithOverrides(cfg config, file map[string][]string) (*keymap.Keymap, 
 		id := cmdPrefix + cm.ID
 		switch {
 		case cm.ID == "" || cm.Command == "":
-			warns = append(warns, fmt.Sprintf("config.json 命令「%s」：缺少 id 或 command，已忽略", cm.Title))
+			warns = append(warns, fmt.Sprintf("config.json command “%s”: missing id or command, ignored", cm.Title))
 			continue
 		case slices.ContainsFunc(acts, func(x keymap.Action) bool { return x.ID == id }):
-			warns = append(warns, fmt.Sprintf("config.json 命令 id %q 重复，已忽略", cm.ID))
+			warns = append(warns, fmt.Sprintf("config.json command id %q is a duplicate, ignored", cm.ID))
 			continue
 		}
 		title := cm.Title
 		if title == "" {
 			title = cm.ID
 		}
-		acts = append(acts, keymap.Action{ID: id, Title: title, Group: "自定义命令"})
+		acts = append(acts, keymap.Action{ID: id, Title: title, Group: "Custom Commands"})
 		if len(cm.Keys) > 0 {
 			cmdKeys[id] = cm.Keys
 		}
@@ -238,10 +238,10 @@ func keymapWithOverrides(cfg config, file map[string][]string) (*keymap.Keymap, 
 		panic(err) // the built-in table is wrong
 	}
 	for _, w := range km.Override(cmdKeys) {
-		warns = append(warns, "config.json 命令快捷键："+w)
+		warns = append(warns, "config.json command shortcuts: "+w)
 	}
 	for _, w := range km.Override(file) {
-		warns = append(warns, "keymap.json："+w)
+		warns = append(warns, "keymap.json: "+w)
 	}
 	for _, list := range []struct {
 		name string
@@ -249,7 +249,7 @@ func keymapWithOverrides(cfg config, file map[string][]string) (*keymap.Keymap, 
 	}{{"contextMenu", cfg.ContextMenu}} {
 		for _, id := range list.ids {
 			if _, ok := km.Action(id); !ok && id != "-" && id != agentsItem {
-				warns = append(warns, fmt.Sprintf("config.json %s：未知动作 %q，已忽略", list.name, id))
+				warns = append(warns, fmt.Sprintf("config.json %s: unknown action %q, ignored", list.name, id))
 			}
 		}
 	}
@@ -263,9 +263,9 @@ func (a *app) setVimKeys(vim bool) {
 	km, warns := keymapWithOverrides(a.cfg, a.kmFile)
 	a.km = km
 	a.applyMenu()
-	a.status = "已切换为方向键预设"
+	a.status = "Switched to the arrow-key preset"
 	if vim {
-		a.status = "已启用 Vim 键位"
+		a.status = "Vim keys enabled"
 	}
 	a.setWarnings(warns)
 	a.saveConfig()
@@ -321,9 +321,9 @@ func (a *app) setKeys(id string, keys []string, reset bool) {
 		a.kmFile[id] = keys
 	}
 	a.applyMenu() // the menu shows the new keys
-	a.status = "已更新快捷键"
+	a.status = "Shortcuts updated"
 	if len(warns) > 0 {
-		a.status += "：" + strings.Join(warns, "；")
+		a.status += ": " + strings.Join(warns, "; ")
 	}
 	if a.kmPath == "" {
 		return
@@ -334,7 +334,7 @@ func (a *app) setKeys(id string, keys []string, reset bool) {
 	}
 	a.async(func() {
 		if err := keymap.WriteOverrides(p, m); err != nil {
-			a.post(func() { a.status = "无法保存 keymap.json：" + err.Error() })
+			a.post(func() { a.status = "Unable to save keymap.json: " + err.Error() })
 		}
 	})
 }

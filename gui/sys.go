@@ -176,12 +176,12 @@ func (realSystem) Thumbnail(src, dst string, px int) error {
 	defer cancel()
 	out, err := exec.CommandContext(ctx, "qlmanage", "-t", "-s", strconv.Itoa(px), "-o", tmp, src).CombinedOutput()
 	if ctx.Err() != nil {
-		return fmt.Errorf("QuickLook 超时")
+		return fmt.Errorf("QuickLook timed out")
 	}
 	png := filepath.Join(tmp, filepath.Base(src)+".png")
 	if _, serr := os.Stat(png); serr != nil {
 		if err == nil {
-			err = fmt.Errorf("QuickLook 没有生成缩略图：%s", strings.TrimSpace(string(out)))
+			err = fmt.Errorf("QuickLook returned no thumbnail: %s", strings.TrimSpace(string(out)))
 		}
 		return err
 	}
@@ -323,7 +323,7 @@ func registerBundle() {
 }
 
 // fallbackBundleID is mygo.json's identifier, for a run outside an app.
-const fallbackBundleID = "io.github.aoyamashou.gofinder"
+const fallbackBundleID = "io.github.ikizen.gofinder.english"
 
 var bundleIDRe = regexp.MustCompile(`<key>CFBundleIdentifier</key>\s*<string>([^<]+)</string>`)
 

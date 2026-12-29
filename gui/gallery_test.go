@@ -89,12 +89,12 @@ func TestGalleryHEIC(t *testing.T) {
 
 func TestGalleryHintAndEmptyText(t *testing.T) {
 	a, tt, _, _ := setup(t)
-	if !tt.HasText("图库视图") {
+	if !tt.HasText("Gallery View") {
 		t.Fatalf("status bar lacks the gallery hint: %q", tt.Texts())
 	}
 	press9(tt, 0, ui.KeyQ)
 	tt.Frame()
-	if !a.gallery || !tt.HasText("无法启用图库视图，当前文件夹下没有图片，按 q 返回文件列表") {
+	if !a.gallery || !tt.HasText("Gallery view unavailable — no images in this folder; press q to return to the file list") {
 		t.Fatalf("empty text missing: %q", tt.Texts())
 	}
 }

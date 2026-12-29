@@ -59,11 +59,11 @@ type sidebarState struct {
 func places() []finder.Item {
 	home, _ := os.UserHomeDir()
 	return []finder.Item{
-		{Name: "主目录", Path: home, Kind: finder.Home},
-		{Name: "桌面", Path: filepath.Join(home, "Desktop"), Kind: finder.Desktop},
-		{Name: "下载", Path: filepath.Join(home, "Downloads"), Kind: finder.Downloads},
-		{Name: "文稿", Path: filepath.Join(home, "Documents"), Kind: finder.Documents},
-		{Name: "应用程序", Path: "/Applications", Kind: finder.Applications},
+		{Name: "Home", Path: home, Kind: finder.Home},
+		{Name: "Desktop", Path: filepath.Join(home, "Desktop"), Kind: finder.Desktop},
+		{Name: "Downloads", Path: filepath.Join(home, "Downloads"), Kind: finder.Downloads},
+		{Name: "Documents", Path: filepath.Join(home, "Documents"), Kind: finder.Documents},
+		{Name: "Applications", Path: "/Applications", Kind: finder.Applications},
 	}
 }
 
@@ -119,7 +119,7 @@ func (a *app) loadFavorites() {
 				err = lerr
 			}
 			if err != nil {
-				a.status = "无法读取收藏夹：" + err.Error()
+				a.status = "Unable to read favorites: " + err.Error()
 			}
 			if lerr == nil {
 				a.sb.favs, a.sb.favBase = favs, favs
@@ -157,7 +157,7 @@ func (a *app) saveFavorites() {
 	a.sb.favBase = favs
 	a.async(func() {
 		if err := st.Save(favs); err != nil {
-			a.post(func() { a.status = "无法保存收藏夹：" + err.Error() })
+			a.post(func() { a.status = "Unable to save favorites: " + err.Error() })
 		}
 	})
 }
@@ -167,15 +167,15 @@ func (a *app) setFavorite(dir string, add bool) {
 	var changed bool
 	if add {
 		a.sb.favs, changed = favorites.Add(a.sb.favs, dir)
-		a.status = "已收藏 " + filepath.Base(dir)
+		a.status = "Added to favorites: " + filepath.Base(dir)
 		if !changed {
-			a.status = filepath.Base(dir) + " 已在收藏夹中"
+			a.status = filepath.Base(dir) + " is already in favorites"
 		}
 	} else {
 		a.sb.favs, changed = favorites.Remove(a.sb.favs, dir)
-		a.status = "已从收藏夹移除 " + filepath.Base(dir)
+		a.status = "Removed from favorites: " + filepath.Base(dir)
 		if !changed {
-			a.status = filepath.Base(dir) + " 不在收藏夹中"
+			a.status = filepath.Base(dir) + " is not in favorites"
 		}
 	}
 	if !changed || a.sb.store == nil {
@@ -297,7 +297,7 @@ func (a *app) sidebarItem(c *ui.Context, id string, kind finder.Kind, label stri
 func (a *app) ejectButton(c *ui.Context, path string, onAccent bool) {
 	const s = 14
 	b := ui.ButtonBase(c).Key("eject").Width(s + 4).Height(s + 4).Radius(px("radius-control")).
-		Label("推出").Tooltip("推出")
+		Label("Eject").Tooltip("Eject")
 	col := tok(c, "muted")
 	switch {
 	case !c.WindowActive():
@@ -332,14 +332,14 @@ func (a *app) eject(path string) {
 	}
 	a.syncWatches()
 	name := filepath.Base(path)
-	a.status = "正在推出“" + name + "”…"
+	a.status = "Ejecting “" + name + "”…"
 	a.async(func() {
 		err := a.sys.Eject(path)
 		a.post(func() {
 			if err != nil {
-				a.status = "无法推出“" + name + "”：" + err.Error()
+				a.status = "Unable to eject “" + name + "\": " + err.Error()
 			} else {
-				a.status = "已推出“" + name + "”"
+				a.status = "Ejected “" + name + "”"
 			}
 			a.loadLocations()
 		})
@@ -370,14 +370,14 @@ func (a *app) sidebar(c *ui.Context) {
 	focused := a.sb.h.FocusWithin(c)
 	muted := func(s string) { ui.Text(c, s).FontSize(11).TextColor(tok(c, "muted")).Padding(2, 8) }
 	sb := ui.Sidebar(c.Key("sidebar"), &a.sb.sel, func() {
-		a.dbg(c, ui.SidebarSection(c, "个人收藏", &a.sb.open[0], func() {
+		a.dbg(c, ui.SidebarSection(c, "Favorites", &a.sb.open[0], func() {
 			for _, it := range a.finderItems() {
 				a.acceptDrop(a.sidebarItem(c, "p:"+it.Path, it.Kind, it.Name, focused), it.Path).Tooltip(it.Path)
 			}
 		}), "sidebar.favs")
-		a.dbg(c, ui.SidebarSection(c, "位置", &a.sb.open[1], func() {
+		a.dbg(c, ui.SidebarSection(c, "Locations", &a.sb.open[1], func() {
 			if len(a.sb.locs) == 0 {
-				muted("（无）")
+				muted("(none)")
 			}
 			for _, it := range a.sb.locs {
 				e := a.acceptDrop(a.sidebarItem(c, "l:"+it.Path, it.Kind, it.Name, focused), it.Path).Tooltip(it.Path)
@@ -385,30 +385,30 @@ func (a *app) sidebar(c *ui.Context) {
 					p := it.Path
 					e.Children(func() { a.ejectButton(c, p, focused && a.sb.sel == "l:"+p) })
 					e.ContextMenu(func(m *ui.Menu) {
-						if m.Item("推出“" + it.Name + "”").Chosen() {
+						if m.Item("Eject “" + it.Name + "”").Chosen() {
 							a.eject(p)
 						}
 					})
 				}
 			}
 		}), "sidebar.locs")
-		a.dbg(c, ui.SidebarSection(c, "收藏夹", &a.sb.open[2], func() {
+		a.dbg(c, ui.SidebarSection(c, "My Favorites", &a.sb.open[2], func() {
 			if len(a.sb.favs) == 0 {
-				hint := "（空）"
+				hint := "(empty)"
 				if keys := a.km.KeysFor("fav.add"); len(keys) > 0 {
-					hint = keys[0].String() + " 收藏当前文件夹"
+					hint = keys[0].String() + " Favorite the current folder"
 				}
 				muted(hint)
 			}
 			for _, f := range a.sb.favs {
 				a.acceptDrop(a.sidebarItem(c, "f:"+f, finder.Folder, filepath.Base(f), focused), f).Tooltip(f).ContextMenu(func(m *ui.Menu) {
-					if m.Item("从收藏夹移除").Chosen() {
+					if m.Item("Remove from Favorites").Chosen() {
 						a.setFavorite(f, false)
 					}
 				})
 			}
 		}), "sidebar.mine")
-	}).Width(px("sidebar-width")).Label("侧边栏").Bind(&a.sb.h)
+	}).Width(px("sidebar-width")).Label("Sidebar").Bind(&a.sb.h)
 	if a.vibrant {
 		sb.Background(ui.Transparent) // the window's sidebar material shows
 	} else {

@@ -121,7 +121,7 @@ func TestAgentSettingsWrite(t *testing.T) {
 	a.run("settings")
 	a.setPage = 2
 	tt.Frame()
-	if !tt.HasText("已安装 · 2 个") || !tt.HasText("Codex") || !tt.HasText("刷新") {
+	if !tt.HasText("Installed · 2 agents") || !tt.HasText("Codex") || !tt.HasText("Refresh") {
 		t.Fatalf("page: %q", tt.Texts())
 	}
 	a.cfg.Agents = nil
@@ -164,22 +164,22 @@ func TestAgentSettingsClicks(t *testing.T) {
 	a.run("settings")
 	a.setPage = 2
 	tt.Frame()
-	if err := tt.Click("禁用"); err != nil {
+	if err := tt.Click("Disabled"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
 	if c := savedConfig(t, a); c.Agents["pi"].Enabled {
-		t.Fatalf("click 禁用: %+v", c.Agents)
+		t.Fatalf("click Disabled: %+v", c.Agents)
 	}
 	if len(a.enabledAgents()) != 0 {
 		t.Fatal("still enabled")
 	}
-	if err := tt.Click("启用"); err != nil {
+	if err := tt.Click("Enabled"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
 	if !savedConfig(t, a).Agents["pi"].Enabled {
-		t.Fatal("click 启用")
+		t.Fatal("click Enabled")
 	}
 }
 
@@ -191,14 +191,14 @@ func TestAgentDetecting(t *testing.T) {
 	a.run("settings")
 	a.setPage = 2
 	tt.Frame()
-	if !tt.HasText("正在检测…") {
+	if !tt.HasText("Detecting…") {
 		t.Fatalf("detecting: %q", tt.Texts())
 	}
 	for _, f := range later {
 		f()
 	}
 	tt.Frame()
-	if tt.HasText("正在检测…") || !tt.HasText("已安装 · 1 个") {
+	if tt.HasText("Detecting…") || !tt.HasText("Installed · 1 agents") {
 		t.Fatalf("done: %q", tt.Texts())
 	}
 }
@@ -291,7 +291,7 @@ func TestAgentKey(t *testing.T) {
 	if st, _ := os.Stat(script); st.Mode()&0o111 == 0 {
 		t.Fatalf("not executable: %v", st.Mode())
 	}
-	if !strings.Contains(a.status, "已在 Terminal 中运行 claude --dangerously-skip-permissions") {
+	if !strings.Contains(a.status, "Terminal ran claude --dangerously-skip-permissions") {
 		t.Fatalf("status %q", a.status)
 	}
 
@@ -308,7 +308,7 @@ func TestAgentKey(t *testing.T) {
 	}
 	a.cfg.Terminal = "NoScripts"
 	a.run("agent")
-	if got := fs.openedWith[2]; got[0] != "Terminal" || !strings.Contains(a.status, "NoScripts 不能运行 .command") {
+	if got := fs.openedWith[2]; got[0] != "Terminal" || !strings.Contains(a.status, "NoScripts can't run .command") {
 		t.Fatalf("fallback: %v %q", got, a.status)
 	}
 
@@ -354,7 +354,7 @@ func TestAgentNone(t *testing.T) {
 	a, tt, fs, _ := setup(t)
 	tt.TypeKey(0, ui.KeyA, "a")
 	tt.Frame()
-	if len(fs.openedWith) != 0 || a.status != "没有启用的 Agent，去设置 › Agent 启用" {
+	if len(fs.openedWith) != 0 || a.status != "No Agents enabled — enable one in Settings › Agents" {
 		t.Fatalf("%v %q", fs.openedWith, a.status)
 	}
 }
@@ -366,9 +366,9 @@ func TestAgentsInMenus(t *testing.T) {
 	a, tt, fs, root := setup(t)
 	a.cacheDir = t.TempDir()
 	agentsOf := func(m []string) []string {
-		return slices.DeleteFunc(slices.Clone(m), func(s string) bool { return s != "在终端中打开" && !strings.HasPrefix(s, "在这里打开") })
+		return slices.DeleteFunc(slices.Clone(m), func(s string) bool { return s != "Open in Terminal" && !strings.HasPrefix(s, "Open here: ") })
 	}
-	want := []string{"在终端中打开", "在这里打开 Claude", "在这里打开 Codex"}
+	want := []string{"Open in Terminal", "Open here: Claude", "Open here: Codex"}
 
 	if err := tt.RightClick("notes.md"); err != nil {
 		t.Fatal(err)
@@ -376,7 +376,7 @@ func TestAgentsInMenus(t *testing.T) {
 	if got := agentsOf(menuLabels(tt)); !slices.Equal(got, want) {
 		t.Fatalf("row menu: %q", menuLabels(tt))
 	}
-	if err := tt.ChooseMenuItem("在这里打开 Claude"); err != nil {
+	if err := tt.ChooseMenuItem("Open here: Claude"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
@@ -398,12 +398,12 @@ func TestAgentsInMenus(t *testing.T) {
 
 	// The blank space's menu, on the folder it belongs to.
 	withAgents(t, "codex", agClaude, agCodex)
-	r, _ := tt.Find("文件")
+	r, _ := tt.Find("File")
 	tt.RightClickAt(r.X+r.W/2, r.Y+r.H-8)
 	if got := agentsOf(menuLabels(tt)); !slices.Equal(got, want) {
 		t.Fatalf("blank menu: %q", menuLabels(tt))
 	}
-	if err := tt.ChooseMenuItem("在这里打开 Codex"); err != nil {
+	if err := tt.ChooseMenuItem("Open here: Codex"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
@@ -413,7 +413,7 @@ func TestAgentsInMenus(t *testing.T) {
 	// config.json's blankMenu may place @agents, with the terminal once.
 	a.cfg.BlankMenu = []string{"refresh", "-", "terminal", "@agents"}
 	tt.RightClickAt(r.X+r.W/2, r.Y+r.H-8)
-	if got := menuLabels(tt); !slices.Equal(got, append([]string{"刷新"}, want...)) {
+	if got := menuLabels(tt); !slices.Equal(got, append([]string{"Refresh"}, want...)) {
 		t.Fatalf("custom blankMenu: %q", got)
 	}
 }
@@ -424,7 +424,7 @@ func TestAgentTitleBar(t *testing.T) {
 	withAgents(t, "codex", agClaude, agCodex)
 	a, tt, fs, _ := setup(t)
 	a.cacheDir = t.TempDir()
-	if err := tt.Click("在这里打开默认 Agent"); err != nil {
+	if err := tt.Click("Open the default Agent here"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
@@ -434,10 +434,10 @@ func TestAgentTitleBar(t *testing.T) {
 	if err := tt.Click("▾"); err != nil {
 		t.Fatal(err)
 	}
-	if got := menuLabels(tt); !slices.Equal(got, []string{"在这里打开 Claude", "在这里打开 Codex"}) {
+	if got := menuLabels(tt); !slices.Equal(got, []string{"Open here: Claude", "Open here: Codex"}) {
 		t.Fatalf("dropdown: %q", got)
 	}
-	if err := tt.ChooseMenuItem("在这里打开 Claude"); err != nil {
+	if err := tt.ChooseMenuItem("Open here: Claude"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
@@ -456,7 +456,7 @@ func TestAgentMenuBar(t *testing.T) {
 	a.setMenu = func([]*mygo.MenuItem) { built++ }
 	var sub *mygo.MenuItem
 	walk(a.buildMenu(), func(it *mygo.MenuItem) {
-		if it.Label == "在这里打开 Agent" {
+		if it.Label == "Open in Agent" {
 			sub = it
 		}
 	})

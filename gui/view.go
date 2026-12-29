@@ -198,7 +198,7 @@ func (a *app) paneHead(c *ui.Context, pi int) {
 func (a *app) paneList(c *ui.Context, pi int) {
 	ts := a.panes[pi].tab()
 	if ts.err != "" {
-		ui.Text(c, "无法读取："+ts.err).TextColor(c.Theme().Danger).Padding(12).Grow(1)
+		ui.Text(c, "Unable to read: "+ts.err).TextColor(c.Theme().Danger).Padding(12).Grow(1)
 		return
 	}
 	a.table(c, pi, ts)
@@ -249,7 +249,7 @@ func (a *app) table(c *ui.Context, pi int, ts *tabState) {
 			} else {
 				row.ContextMenu(func(m *ui.Menu) { a.contextMenu(m, pi, ts, e) })
 			}
-		}).Label("文件").ContextMenu(func(m *ui.Menu) { a.blankMenu(m, pi, ts.t.Dir) })
+		}).Label("File").ContextMenu(func(m *ui.Menu) { a.blankMenu(m, pi, ts.t.Dir) })
 		a.acceptDrop(a.dragFiles(l, &ts.list, ts.t.Dir, func(hot string) []string {
 			if ts.sel.Has(hot) {
 				return paths(ts.chosen())
@@ -274,9 +274,9 @@ func (a *app) table(c *ui.Context, pi int, ts *tabState) {
 			}
 		}
 		if !ts.loaded {
-			ui.Text(c, "读取中…").TextColor(tok(c, "muted")).Padding(8)
+			ui.Text(c, "Reading…").TextColor(tok(c, "muted")).Padding(8)
 		} else if len(es) == 0 {
-			ui.Text(c, "空文件夹").TextColor(tok(c, "muted")).Padding(8)
+			ui.Text(c, "Empty Folder").TextColor(tok(c, "muted")).Padding(8)
 		}
 	})
 	if !a.wantFocus && !a.wantSidebar && ts.list.FocusWithin(c) && a.active != pi {
@@ -391,7 +391,7 @@ func (a *app) insideItem(m *ui.Menu, ts *tabState, e vfs.Entry, pre func()) {
 	}
 }
 
-const insideTitle = "显示包内容"
+const insideTitle = "Package Contents"
 
 // The address bar is a capsule capsuleH high, editing or not.
 const capsuleH = 28 // the design system gives the path pill no height token
@@ -407,7 +407,7 @@ func (a *app) addressBar(c *ui.Context, pi int, p *paneState, ts *tabState) {
 			return
 		}
 		capsule := ui.Row(c.Key("capsule")).Grow(1).Shrink(1).Height(capsuleH).Gap(0).Padding(0, px("space-2")).AlignItems(ui.Center).
-			Background(tok(c, "surface-100")).Radius(px("radius-pill")).Font(a.listFont()).FontSize(float32(a.listSize())).Tooltip("点击空白处或按 " + a.firstKey("addr") + " 输入路径")
+			Background(tok(c, "surface-100")).Radius(px("radius-pill")).Font(a.listFont()).FontSize(float32(a.listSize())).Tooltip("Click the blank space or press " + a.firstKey("addr") + " to type a path")
 		if capsule.Clicked() {
 			a.active = pi
 			a.run("addr")
@@ -417,7 +417,7 @@ func (a *app) addressBar(c *ui.Context, pi int, p *paneState, ts *tabState) {
 				a.crumbs(c, pi, ts)
 			}), "addr.crumbs", pi)
 			if br := a.gitBranch(ts); br != "" {
-				a.dbg(c, ui.Text(c, br).Font("").FontSize(11).SingleLine().TextColor(tok(c, "muted")).Padding(0, px("space-1")).Tooltip("Git 分支 · 有改动的文件数"), "addr.git", pi)
+				a.dbg(c, ui.Text(c, br).Font("").FontSize(11).SingleLine().TextColor(tok(c, "muted")).Padding(0, px("space-1")).Tooltip("Git branch · changed file count"), "addr.git", pi)
 			}
 		})
 		a.dbg(c, capsule, "addr.capsule", pi)
@@ -430,7 +430,7 @@ func (a *app) addressInput(c *ui.Context, pi int, p *paneState, ts *tabState) {
 	if p.addrText != p.addrSuggFor {
 		p.addrSugg, p.addrSuggFor = vfs.Complete(p.addrText, false), p.addrText
 	}
-	in := ui.Autocomplete(c.Key("addr"), &p.addrText, p.addrSugg).Label("地址").AutoFocus().Grow(1).Height(capsuleH).Radius(px("radius-pill")).
+	in := ui.Autocomplete(c.Key("addr"), &p.addrText, p.addrSugg).Label("Address").AutoFocus().Grow(1).Height(capsuleH).Radius(px("radius-pill")).
 		Background(tok(c, "surface-100")).Border(1, tok(c, "focus")).Font(a.listFont()).FontSize(float32(a.listSize()))
 	switch {
 	case in.Submitted():
@@ -456,7 +456,7 @@ func (a *app) crumbs(c *ui.Context, pi int, ts *tabState) {
 		dir := vfs.CrumbPath(crumbs, i)
 		if i > 0 && i < len(crumbs)-tail {
 			if i == 1 {
-				a.flatButton(c.Key("fold"), "…", "更上层的文件夹", false).Menu(func(m *ui.Menu) {
+				a.flatButton(c.Key("fold"), "…", "Parent folders", false).Menu(func(m *ui.Menu) {
 					for j := len(crumbs) - tail - 1; j >= 1; j-- {
 						d := vfs.CrumbPath(crumbs, j)
 						if m.Item(d).Chosen() {
@@ -479,10 +479,10 @@ func (a *app) crumbs(c *ui.Context, pi int, ts *tabState) {
 				a.navigate(ts, dir)
 			}
 		}
-		a.flatButton(c.Key("m"+dir), "▸", "展开 "+dir, false).Label("展开 " + dir).TextColor(tok(c, "muted")).Menu(func(m *ui.Menu) {
+		a.flatButton(c.Key("m"+dir), "▸", "Expand "+dir, false).Label("Expand " + dir).TextColor(tok(c, "muted")).Menu(func(m *ui.Menu) {
 			subs := vfs.Subdirs(dir, hidden)
 			if len(subs) == 0 {
-				m.Item("（没有子文件夹）").Disabled(true)
+				m.Item("No subfolders").Disabled(true)
 			}
 			for j, sub := range subs {
 				if j == 500 {
@@ -535,14 +535,14 @@ func (a *app) helpSheet(c *ui.Context, t *ui.Theme) {
 		hs := ui.Column(c).Width(helpSheetW).Gap(px("space-2"))
 		defer func() { a.dbg(c, hs, "dlg.help") }()
 		hs.Children(func() {
-			ui.Text(c, "速查表（Esc 关闭）").FontSize(fontTitle).FontWeight(weightTitle)
+			ui.Text(c, "Cheat Sheet (Esc to close)").FontSize(fontTitle).FontWeight(weightTitle)
 			for _, w := range a.warns {
 				uiCaption(c, "⚠ "+w, "danger")
 			}
 			a.keyList(c, false)
 			ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
-				uiCaption(c, "快捷键保存在数据目录的 keymap.json，例如 {\"trash\": [\"d\"]}；同键双击写作 \"c c\"", "muted").Grow(1)
-				if ui.Button(c.Key("tosettings"), "在设置中修改").Clicked() {
+				uiCaption(c, "Shortcuts live in keymap.json in the data folder, e.g. {\"trash\": [\"d\"]}; a same-key double press is written \"c c\"", "muted").Grow(1)
+				if ui.Button(c.Key("tosettings"), "Edit in Settings").Clicked() {
 					a.helpOpen, a.toKeys = false, true
 					c.After(0)
 				}
@@ -557,7 +557,7 @@ func (a *app) helpSheet(c *ui.Context, t *ui.Theme) {
 // keyList is every action with its keys as caps, by group, with a search;
 // edit adds 改键 to each row, and, while one records, 清除, 默认 and 取消.
 func (a *app) keyList(c *ui.Context, edit bool) {
-	q := ui.SearchField(c.Key("helpq"), &a.helpQuery).Label("搜索快捷键").Placeholder("搜索：名称或按键").
+	q := ui.SearchField(c.Key("helpq"), &a.helpQuery).Label("Search Shortcuts").Placeholder("Search: name or key").
 		AutoFocus().ReadOnly(a.recording != "" || a.recEat)
 	if !edit {
 		// the cheat sheet's; the settings' page has the handle
@@ -577,32 +577,32 @@ func (a *app) keyList(c *ui.Context, edit bool) {
 				ui.Column(c).Grow(1).Shrink(1).Children(func() {
 					ui.Text(c, h.Title).SingleLine()
 					if edit && (h.ID == "cursor.up" || h.ID == "cursor.down") {
-						uiCaption(c, "方向键始终可用", "muted")
+						uiCaption(c, "Arrow keys always work", "muted")
 					}
 				})
 				if edit && a.recording == h.ID {
-					ui.Text(c, "请按下新的按键…").TextColor(tok(c, "selection"))
-					if ui.Button(c.Key("unbind"), "清除").Tooltip("不用快捷键").Clicked() {
+					ui.Text(c, "Press the new key…").TextColor(tok(c, "selection"))
+					if ui.Button(c.Key("unbind"), "Clear").Tooltip("No shortcut").Clicked() {
 						a.recording = ""
 						a.setKeys(h.ID, nil, false)
 					}
-					if ui.Button(c.Key("reset"), "默认").Tooltip("恢复默认快捷键").Clicked() {
+					if ui.Button(c.Key("reset"), "Default").Tooltip("Restore the default shortcut").Clicked() {
 						a.recording = ""
 						a.setKeys(h.ID, nil, true)
 					}
-					if ui.Button(c.Key("cancel"), "取消").Clicked() {
+					if ui.Button(c.Key("cancel"), "Cancel").Clicked() {
 						a.recording = ""
 					}
 					return
 				}
 				keyGroups(c, a.km.KeysFor(h.ID))
-				if edit && ui.Button(c.Key("rec"), "改键").Tooltip("录制新的快捷键，单键也可以").Clicked() {
+				if edit && ui.Button(c.Key("rec"), "Change Key").Tooltip("Record a new shortcut; a single key works too").Clicked() {
 					a.recording = h.ID
 				}
 			})
 		}
 		if len(rows) == 0 {
-			ui.Text(c, "没有匹配的快捷键").TextColor(tok(c, "muted"))
+			ui.Text(c, "No matching shortcuts").TextColor(tok(c, "muted"))
 		}
 	})
 }
@@ -650,7 +650,7 @@ func (a *app) dialog(c *ui.Context) {
 		a.trashView(c)
 		return
 	}
-	title := map[int]string{dlgRename: "重命名", dlgNewFile: "新建文件", dlgNewFolder: "新建文件夹", dlgWsRename: "重命名工作区"}[a.dlg]
+	title := map[int]string{dlgRename: "Rename", dlgNewFile: "New File", dlgNewFolder: "New Folder", dlgWsRename: "Rename Workspace"}[a.dlg]
 	ui.Modal(c, &a.dlgOpen, func() {
 		dc := ui.Column(c).Width(360).Gap(10)
 		defer func() {
@@ -661,27 +661,27 @@ func (a *app) dialog(c *ui.Context) {
 			if a.dlg == dlgNewFile && len(a.dlgTpls) > 1 {
 				a.templateChosen()
 				ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
-					ui.Text(c, "模板")
-					ui.Select(c.Key("tpl"), &a.dlgTpl, a.dlgTpls).Label("模板").Grow(1)
+					ui.Text(c, "Template")
+					ui.Select(c.Key("tpl"), &a.dlgTpl, a.dlgTpls).Label("Template").Grow(1)
 				})
 			}
-			if ui.TextInput(c.Key("dlg"), &a.dlgText).Label("名称").AutoFocus().Submitted() {
+			if ui.TextInput(c.Key("dlg"), &a.dlgText).Label("Name").AutoFocus().Submitted() {
 				a.submitDialog()
 			}
 			if a.dlg == dlgNewFolder {
 				ui.Column(c).Gap(px("space-1")).Children(func() {
-					ui.Text(c, "新建文件夹后").Bold()
-					ui.Checkbox(c.Key("dlg.newFolderGit"), &a.dlgFolder.Git, "初始化 Git 仓库")
-					ui.Checkbox(c.Key("dlg.newFolderAgentFiles"), &a.dlgFolder.AgentFiles, "创建 Agent 说明文件")
-					ui.Checkbox(c.Key("dlg.newFolderSkills"), &a.dlgFolder.Skills, "创建项目级 skills 目录")
+					ui.Text(c, "After Creating a Folder").Bold()
+					ui.Checkbox(c.Key("dlg.newFolderGit"), &a.dlgFolder.Git, "Initialize a Git repository")
+					ui.Checkbox(c.Key("dlg.newFolderAgentFiles"), &a.dlgFolder.AgentFiles, "Create Agent instruction files")
+					ui.Checkbox(c.Key("dlg.newFolderSkills"), &a.dlgFolder.Skills, "Create a project-level skills directory")
 					uiCaption(c, a.folderSkillsCaption(), "muted")
 				})
 			}
 			ui.Row(c).Gap(8).Justify(ui.End).Children(func() {
-				if ui.Button(c, "取消").Clicked() {
+				if ui.Button(c, "Cancel").Clicked() {
 					a.dlgOpen = false
 				}
-				if ui.PrimaryButton(c, "确定").Clicked() {
+				if ui.PrimaryButton(c, "OK").Clicked() {
 					a.submitDialog()
 				}
 			})
@@ -729,7 +729,7 @@ func (a *app) settingsView(c *ui.Context) {
 		}()
 		col.Children(func() {
 			wordmark(c)
-			if ui.Tabs(c.Key("setpage"), &a.setPage, "通用", "快捷键", "Agent", "关于").Changed() {
+			if ui.Tabs(c.Key("setpage"), &a.setPage, "General", "Shortcuts", "Agent", "About").Changed() {
 				a.recording, a.focusKeyQ = "", a.setPage == 1
 			}
 			ui.Scroll(c.Key("setbody")).Grow(1).MinHeight(0).Children(func() {
@@ -756,15 +756,15 @@ func (a *app) settingsFooter(c *ui.Context) {
 	ui.Row(c.Key("setfoot")).Gap(px("space-2")).Justify(ui.End).Shrink(0).Children(func() {
 		switch a.setPage {
 		case 0:
-			if ui.Button(c, "取消").Clicked() {
+			if ui.Button(c, "Cancel").Clicked() {
 				a.dlgOpen = false
 			}
-			if ui.PrimaryButton(c, "保存").Clicked() {
+			if ui.PrimaryButton(c, "Save").Clicked() {
 				a.submitDialog()
 			}
 			return
 		}
-		if ui.PrimaryButton(c.Key("setdone"), "完成").Clicked() {
+		if ui.PrimaryButton(c.Key("setdone"), "Done").Clicked() {
 			a.dlgOpen = false
 		}
 	})
@@ -773,12 +773,12 @@ func (a *app) settingsFooter(c *ui.Context) {
 // settingsPage is the body of the settings' page.
 func (a *app) settingsPage(c *ui.Context) {
 	if a.setPage == 1 {
-		ui.Checkbox(c.Key("set.vimKeys"), &a.cfg.VimKeys, "Vim 键位").OnChange(func() {
+		ui.Checkbox(c.Key("set.vimKeys"), &a.cfg.VimKeys, "Vim keys").OnChange(func() {
 			a.setVimKeys(a.cfg.VimKeys)
 		})
-		uiCaption(c, "使用 h/j/k/l 导航，方向键仍可用。自定义快捷键优先。", "muted")
+		uiCaption(c, "Navigate with h/j/k/l; arrow keys still work. Custom shortcuts take priority.", "muted")
 		a.keyList(c, true)
-		uiCaption(c, "改键即时写入数据目录的 keymap.json；同键双击（如 \"c c\"）可在该文件里设置", "muted")
+		uiCaption(c, "Key changes are written to keymap.json in the data folder at once; a same-key double press (e.g. \"c c\") can be set in that file", "muted")
 		return
 	}
 	if a.setPage == 2 {
@@ -789,69 +789,69 @@ func (a *app) settingsPage(c *ui.Context) {
 		a.aboutPage(c)
 		return
 	}
-	ui.Text(c, "终端和编辑器").Bold()
+	ui.Text(c, "Terminal & Editor").Bold()
 	if a.setLoading {
-		uiCaption(c, "正在读取已安装的应用…", "muted")
+		uiCaption(c, "Reading installed apps…", "muted")
 	}
 	for _, f := range []struct {
 		label  string
 		v      *string
 		common []string
-	}{{"终端", &a.setTerm, commonTerminals}, {"编辑器", &a.setEditor, commonEditors}} {
+	}{{"Terminal", &a.setTerm, commonTerminals}, {"Editor", &a.setEditor, commonEditors}} {
 		ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
 			ui.Text(c, f.label).Width(56)
 			ui.Select(c.Key("set"+f.label), f.v, commonApps(a.setApps, f.common, *f.v)).Label(f.label).Grow(1)
 		})
 	}
-	ui.Checkbox(c.Key("set.confirmTrash"), &a.setConfirm, "移到废纸篓前确认（"+a.keysText("trash")+"）")
+	ui.Checkbox(c.Key("set.confirmTrash"), &a.setConfirm, "Confirm before moving to the Trash ("+a.keysText("trash")+")")
 	a.appearanceSettings(c)
-	uiCaption(c, "保存到数据目录的 config.json", "muted")
+	uiCaption(c, "Saved to config.json in the data folder", "muted")
 	ui.Divider(c)
 	a.fontSettings(c)
 	ui.Divider(c)
-	ui.Text(c, "默认文件浏览器").Bold()
+	ui.Text(c, "Default File Browser").Bold()
 	cur := "Finder"
 	if a.setViewer != "" {
 		cur = a.setViewer
 	}
 	isMe := a.setViewer != "" && a.setViewer == a.bundleID
 	if isMe {
-		cur = "goFinder（" + a.setViewer + "）"
+		cur = "goFinder (" + a.setViewer + ")"
 	}
-	ui.Text(c, "当前："+cur).FontSize(12)
+	ui.Text(c, "Current: "+cur).FontSize(12)
 	ui.Row(c).Gap(8).Children(func() {
-		if ui.Button(c.Key("viewer.on"), "设为默认").Disabled(a.setLoading || isMe).Clicked() {
+		if ui.Button(c.Key("viewer.on"), "Set as Default").Disabled(a.setLoading || isMe).Clicked() {
 			a.setFileViewer(true)
 		}
-		if ui.Button(c.Key("viewer.off"), "恢复 Finder").Disabled(a.setLoading || a.setViewer == "").Clicked() {
+		if ui.Button(c.Key("viewer.off"), "Restore Finder").Disabled(a.setLoading || a.setViewer == "").Clicked() {
 			a.setFileViewer(false)
 		}
 	})
 	ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
-		uiCaption(c, "改的是系统设置 NSFileViewer，注销重新登录（或在终端运行 killall Finder）后生效", "muted").Grow(1)
-		if ui.Button(c.Key("viewer.copy"), "复制命令").Clicked() {
+		uiCaption(c, "Changes the NSFileViewer system setting; takes effect after logout and login (or run killall Finder in Terminal)", "muted").Grow(1)
+		if ui.Button(c.Key("viewer.copy"), "Copy Command").Clicked() {
 			a.copyKillFinder()
 		}
 	})
 	ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
-		state := "未授权"
+		state := "Not authorized"
 		if a.fullDisk {
-			state = "已授权"
+			state = "Authorized"
 		}
-		ui.Text(c, "完全磁盘访问").Bold()
+		ui.Text(c, "Full Disk Access").Bold()
 		ui.Text(c, state).FontSize(12)
-		uiCaption(c, "在列表里开启 goFinder（macOS 27.3+ 若未列出请点「+」添加，或仅授权指定文件夹），然后重启 goFinder", "muted").Grow(1)
-		if ui.Button(c.Key("disk.open"), "打开系统设置").Clicked() {
+		uiCaption(c, "Turn goFinder on in the list (on macOS 27.3+, add it with “+” if it is missing, or authorize specific folders), then restart goFinder", "muted").Grow(1)
+		if ui.Button(c.Key("disk.open"), "Open System Settings").Clicked() {
 			a.openFullDiskSettings()
 		}
 	})
 	ui.Divider(c)
-	ui.Text(c, "新建文件夹后").Bold()
-	uiCaption(c, "仅对之后新建的文件夹生效；默认关闭，可分别启用。", "muted")
-	ui.Checkbox(c.Key("set.newFolderGit"), &a.setFolder.Git, "初始化 Git 仓库")
-	ui.Checkbox(c.Key("set.newFolderAgentFiles"), &a.setFolder.AgentFiles, "创建 Agent 说明文件")
-	uiCaption(c, "创建空的 AGENTS.md，以及引用它的 CLAUDE.md。", "muted")
-	ui.Checkbox(c.Key("set.newFolderSkills"), &a.setFolder.Skills, "创建项目级 skills 目录")
+	ui.Text(c, "After Creating a Folder").Bold()
+	uiCaption(c, "Applies only to folders created from now on; off by default, each can be enabled separately.", "muted")
+	ui.Checkbox(c.Key("set.newFolderGit"), &a.setFolder.Git, "Initialize a Git repository")
+	ui.Checkbox(c.Key("set.newFolderAgentFiles"), &a.setFolder.AgentFiles, "Create Agent instruction files")
+	uiCaption(c, "Creates an empty AGENTS.md plus a CLAUDE.md that references it.", "muted")
+	ui.Checkbox(c.Key("set.newFolderSkills"), &a.setFolder.Skills, "Create a project-level skills directory")
 	uiCaption(c, a.folderSkillsCaption(), "muted")
 	ui.Divider(c)
 }

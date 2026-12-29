@@ -17,7 +17,7 @@ func TestStatFile(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if in.Name != "run.sh" || in.Dir || in.Link || in.Size != 8 || in.Kind != "Shell 脚本" {
+	if in.Name != "run.sh" || in.Dir || in.Link || in.Size != 8 || in.Kind != "Shell Script" {
 		t.Fatalf("info %+v", in)
 	}
 	if in.Perm() != "rwxr-xr-x" || in.Octal() != "755" || !in.Exec() {
@@ -44,11 +44,11 @@ func TestStatLinkAndDir(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !in.Link || !in.Dir || in.Target != sub || in.Kind != "替身（符号链接）" {
+	if !in.Link || !in.Dir || in.Target != sub || in.Kind != "Alias (symlink)" {
 		t.Fatalf("link %+v", in)
 	}
 	d, _ := Stat(sub)
-	if !d.Dir || d.Kind != "文件夹" || d.Perm() != "rwx------" || d.Octal() != "700" || d.Exec() {
+	if !d.Dir || d.Kind != "Folder" || d.Perm() != "rwx------" || d.Octal() != "700" || d.Exec() {
 		t.Fatalf("dir %+v %s", d, d.Perm())
 	}
 	os.Chmod(sub, os.ModeSticky|0o777)
@@ -63,12 +63,12 @@ func TestKind(t *testing.T) {
 		dir, link bool
 		want      string
 	}{
-		{"a.PDF", false, false, "PDF 文稿"},
-		{"x.qqq", false, false, "QQQ 文件"},
-		{"Makefile", false, false, "文稿"},
-		{".zshrc", false, false, "文稿"},
-		{"Safari.app", true, false, "应用程序"},
-		{"photos.v1", true, false, "文件夹"},
+		{"a.PDF", false, false, "PDF Document"},
+		{"x.qqq", false, false, "QQQ File"},
+		{"Makefile", false, false, "Document"},
+		{".zshrc", false, false, "Document"},
+		{"Safari.app", true, false, "Application"},
+		{"photos.v1", true, false, "Folder"},
 	}
 	for _, c := range cases {
 		if got := Kind(c.name, c.dir, c.link); got != c.want {
@@ -107,7 +107,7 @@ func TestSizes(t *testing.T) {
 	if Size(999) != "999 B" || Size(1500) != "1.5 KB" || Size(2_000_000) != "2.0 MB" {
 		t.Fatal(Size(999), Size(1500), Size(2_000_000))
 	}
-	if Bytes(1234567) != "1,234,567 字节" || Bytes(12) != "12 字节" || Bytes(123456) != "123,456 字节" {
+	if Bytes(1234567) != "1,234,567 bytes" || Bytes(12) != "12 bytes" || Bytes(123456) != "123,456 bytes" {
 		t.Fatal(Bytes(1234567), Bytes(12), Bytes(123456))
 	}
 }
@@ -154,10 +154,10 @@ func TestSetPermAndSizeLong(t *testing.T) {
 	if in.Perm() != "rw-r-----" || in.Octal() != "640" {
 		t.Fatalf("%s %s", in.Perm(), in.Octal())
 	}
-	if got := SizeLong(1469302); got != "1.5 MB（1 469 302 字节）" {
+	if got := SizeLong(1469302); got != "1.5 MB (1 469 302 bytes)" {
 		t.Fatal(got)
 	}
-	if got := SizeLong(12); got != "12 B（12 字节）" {
+	if got := SizeLong(12); got != "12 B (12 bytes)" {
 		t.Fatal(got)
 	}
 }

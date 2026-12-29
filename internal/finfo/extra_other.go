@@ -4,7 +4,7 @@ package finfo
 
 import "errors"
 
-var errNoDarwin = errors.New("仅 macOS 支持")
+var errNoDarwin = errors.New("macOS only")
 
 func readExtra(in *Info) {}
 

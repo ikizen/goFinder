@@ -303,7 +303,7 @@ func (a *app) galleryView(c *ui.Context, pi int) {
 	ts := p.tab()
 	imgs := galleryEntries(ts.t.Entries())
 	if len(imgs) == 0 {
-		ui.Text(c, "无法启用图库视图，当前文件夹下没有图片，按 "+a.firstKey("gallery")+" 返回文件列表").TextColor(tok(c, "muted")).Padding(4, rowPadX).Grow(1)
+		ui.Text(c, "Gallery view unavailable — no images in this folder; press "+a.firstKey("gallery")+" to return to the file list").TextColor(tok(c, "muted")).Padding(4, rowPadX).Grow(1)
 		return
 	}
 	// The cursor's image is the one the grid has, while the list moves it.
@@ -322,7 +322,7 @@ func (a *app) galleryView(c *ui.Context, pi int) {
 		} else {
 			ui.Column(c).Grow(1)
 		}
-	}).Grow(1).Padding(4).Gap(4).Label("图库")
+	}).Grow(1).Padding(4).Gap(4).Label("Gallery")
 	if g.Changed() && p.galSel >= 0 && p.galSel != before {
 		a.active = pi
 		es := ts.t.Entries()
@@ -374,7 +374,7 @@ func (a *app) finderDo(p string, reveal bool) {
 func formatFinderOpenErr(err error) string {
 	msg := err.Error()
 	if strings.Contains(msg, "-1743") || strings.Contains(strings.ToLower(msg), "not authorized") {
-		return "无法用 Finder 打开：请在系统设置 › 隐私与安全性的「自动化」或「系统与应用保护覆盖」中允许 goFinder 控制访达"
+		return "Unable to open with Finder: allow goFinder to control Finder in System Settings › Privacy & Security, under Automation or App Management"
 	}
-	return "无法用 Finder 打开：" + msg
+	return "Unable to open with Finder: " + msg
 }

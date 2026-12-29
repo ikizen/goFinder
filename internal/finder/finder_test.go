@@ -89,7 +89,7 @@ func TestFavorites(t *testing.T) {
 		{filepath.Base(home), home, Home},
 		{"桌面", filepath.Join(home, "Desktop"), Desktop},
 		{"我的文稿", filepath.Join(home, "Documents"), Documents},
-		{"下载", filepath.Join(home, "Downloads"), Downloads}, // from iCloud's list
+		{"Downloads", filepath.Join(home, "Downloads"), Downloads}, // from iCloud's list
 	}
 	if !slices.Equal(got, want) {
 		t.Fatalf("got  %v\nwant %v", got, want)
@@ -114,7 +114,7 @@ func TestLocations(t *testing.T) {
 	os.Symlink("/", filepath.Join(vols, "Macintosh HD"))
 	got := Locations(home, vols)
 	want := []Item{
-		{"iCloud云盘", ICloudDrive(home), ICloud},
+		{"iCloud Drive", ICloudDrive(home), ICloud},
 		{"Dropbox", filepath.Join(cs, "Dropbox"), Cloud},
 		{"Google Drive", filepath.Join(cs, "GoogleDrive-me@example.com"), Cloud},
 		{"USBDISK", filepath.Join(vols, "USBDISK"), Volume},

@@ -12,11 +12,11 @@ import (
 
 // hintTitles are shorter titles for the status bar's hints.
 var hintTitles = map[string]string{
-	"filter": "过滤", "copy": "复制", "copypath": "复制路径", "cut": "剪切", "paste": "粘贴",
-	"rename": "重命名", "trash": "删除", "newfolder": "新文件夹", "newfile": "新文件",
-	"quicklook": "快速查看", "gallery": "图库视图", "help": "速查表", "hidden": "隐藏文件", "sortmenu": "排序", "addr": "前往", "settings": "设置",
-	"agent": "Agent", "go.start": "回到起点", "open": "打开", "up": "上级", "terminal": "终端",
-	"pane.switch": "切换窗格", "editor": "编辑器", "workspace": "工作区", "shelf.add": "暂存", "fav.add": "收藏",
+	"filter": "Filter", "copy": "Copy", "copypath": "Copy Path", "cut": "Cut", "paste": "Paste",
+	"rename": "Rename", "trash": "Delete", "newfolder": "New Folder", "newfile": "New File",
+	"quicklook": "Quick Look", "gallery": "Gallery View", "help": "Cheat Sheet", "hidden": "Hidden", "sortmenu": "Sort", "addr": "Go", "settings": "Settings",
+	"agent": "Agent", "go.start": "Back to Start", "open": "Open", "up": "Parent", "terminal": "Terminal",
+	"pane.switch": "Switch Pane", "editor": "Editor", "workspace": "Workspace", "shelf.add": "Shelf", "fav.add": "Favorite",
 }
 
 // hintsMax is how many hints a held modifier shows before "… ? 全部".
@@ -83,26 +83,26 @@ func (a *app) statusHints(c *ui.Context, line int) {
 		if line == 1 {
 			if !a.filterOn && held == 0 {
 				// These act on the items chosen.
-				uiCaption(c, "选中后：", "muted").SingleLine().Shrink(0)
+				uiCaption(c, "With selection: ", "muted").SingleLine().Shrink(0)
 				a.hintLine(c, hintLines[1])
 			}
 			return
 		}
 		if a.filterOn {
-			uiCaption(c, fmt.Sprintf("过滤「%s」：%d 项", a.filterText, len(a.tab().t.Entries())), "ink").SingleLine().Shrink(0)
-			hintItem(c, "↩", "保留")
-			hintItem(c, "Esc", "清除")
+			uiCaption(c, fmt.Sprintf("Filter “%s”: %d items", a.filterText, len(a.tab().t.Entries())), "ink").SingleLine().Shrink(0)
+			hintItem(c, "↩", "Keep")
+			hintItem(c, "Esc", "Clear")
 			return
 		}
 		if held == 0 {
-			uiCaption(c, "导航时：", "muted").SingleLine().Shrink(0)
+			uiCaption(c, "While navigating: ", "muted").SingleLine().Shrink(0)
 			a.hintLine(c, hintLines[0])
 			return
 		}
 		group := ""
 		for i, h := range a.km.Hints(held) {
 			if held != 0 && i == hintsMax {
-				hintItem(c, "?", "… 全部")
+				hintItem(c, "?", "… All")
 				break
 			}
 			if held != 0 && h.Group != group {
@@ -131,7 +131,7 @@ func (a *app) hintLine(c *ui.Context, ids []string) {
 			if len(up) > 0 && len(down) > 0 {
 				keys = up[0].String() + " " + down[0].String()
 			}
-			hintItem(c, keys, "移动")
+			hintItem(c, keys, "Move")
 			continue
 		}
 		keys := a.km.KeysFor(id)

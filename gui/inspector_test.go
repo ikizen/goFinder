@@ -33,7 +33,7 @@ func TestInspectorChmod(t *testing.T) {
 		t.Fatalf("octal: %q", tt.Texts())
 	}
 	// Owner X on: 744.
-	if err := tt.Click("所有者 X"); err != nil {
+	if err := tt.Click("Owner X"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
@@ -45,7 +45,7 @@ func TestInspectorChmod(t *testing.T) {
 		t.Fatalf("shown: %q", tt.Texts())
 	}
 	// Others R off: 740.
-	tt.Click("其他 R")
+	tt.Click("Others R")
 	tt.Frame()
 	tt.Frame()
 	if st, _ := os.Stat(p); st.Mode().Perm() != 0o740 {
@@ -56,7 +56,7 @@ func TestInspectorChmod(t *testing.T) {
 // TestInspectorFlags: the 隐藏 and 锁定 boxes set the flags.
 func TestInspectorFlags(t *testing.T) {
 	a, tt, p := inspectOn(t, "notes.md")
-	if err := tt.Click("隐藏 开关"); err != nil {
+	if err := tt.Click("Hidden switch"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
@@ -65,7 +65,7 @@ func TestInspectorFlags(t *testing.T) {
 	if !in.Hidden {
 		t.Fatalf("not hidden: %+v", in)
 	}
-	tt.Click("锁定 开关")
+	tt.Click("Locked switch")
 	tt.Frame()
 	tt.Frame()
 	if in, _ = finfo.Stat(p); !in.Locked {
@@ -80,14 +80,14 @@ func TestInspectorFlags(t *testing.T) {
 // TestInspectorFold: a group's title folds its rows.
 func TestInspectorFold(t *testing.T) {
 	_, tt, _ := inspectOn(t, "notes.md")
-	tt.Click("权限")
+	tt.Click("Permissions")
 	tt.Frame()
-	if tt.HasText("八进制") || !tt.HasText("路径") {
+	if tt.HasText("Octal") || !tt.HasText("Path") {
 		t.Fatalf("after folding: %q", tt.Texts())
 	}
-	tt.Click("权限")
+	tt.Click("Permissions")
 	tt.Frame()
-	if !tt.HasText("八进制") {
+	if !tt.HasText("Octal") {
 		t.Fatal("did not open again")
 	}
 }
@@ -154,10 +154,10 @@ func TestThirdColumnRightClick(t *testing.T) {
 	}
 	tt.Frame()
 	m := tt.Menu()
-	if !slicesHas(m, "复制") || !slicesHas(m, "移到废纸篓") && !slicesHas(m, "删除") {
+	if !slicesHas(m, "Copy") || !slicesHas(m, "Move to Trash") && !slicesHas(m, "Delete") {
 		t.Fatalf("menu %q", m)
 	}
-	if err := tt.ChooseMenuItem("复制"); err != nil {
+	if err := tt.ChooseMenuItem("Copy"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
@@ -193,7 +193,7 @@ func TestInspectorShots(t *testing.T) {
 		a.tab().cursor = a.tab().t.Index("notes.md")
 		tt.Frame()
 		writePNG(t, filepath.Join(dir, "inspector-"+name+"-file.png"), tt.Image())
-		tt.Click("通用")
+		tt.Click("General")
 		tt.Frame()
 		writePNG(t, filepath.Join(dir, "inspector-"+name+"-folded.png"), tt.Image())
 	}
@@ -215,16 +215,16 @@ func TestInspectorClickCopies(t *testing.T) {
 		tt.Frame()
 	}
 	for _, c := range []struct{ field, label, want string }{
-		{"大小", "14 B（14 字节）", "14 B（14 字节）"},
-		{"扩展名", "md", "md"},
-		{"路径", filepath.Join(root, "notes.md"), filepath.Join(root, "notes.md")},
+		{"Size", "14 B (14 bytes)", "14 B (14 bytes)"},
+		{"Extension", "md", "md"},
+		{"Path", filepath.Join(root, "notes.md"), filepath.Join(root, "notes.md")},
 	} {
 		a.svc.WriteClipboard("")
 		click(c.field)
 		if got := clip(a); got != c.want {
 			t.Errorf("%s: clipboard %q, want %q", c.field, got, c.want)
 		}
-		if a.status != "已复制 "+c.field {
+		if a.status != "Copied "+c.field {
 			t.Errorf("status %q", a.status)
 		}
 	}
@@ -256,21 +256,21 @@ func TestInspectorShelfButtons(t *testing.T) {
 	a.run("preview")
 	tt.Frame()
 	tt.Frame()
-	if tt.HasText("关闭暂存架") || !tt.HasText("打开暂存架") {
+	if tt.HasText("Close Shelf") || !tt.HasText("Open Shelf") {
 		t.Fatalf("texts %q", tt.Texts())
 	}
-	tt.Click("加入暂存架")
+	tt.Click("Add to Shelf")
 	tt.Frame()
 	if len(a.sh.items) != 1 || filepath.Base(a.sh.items[0]) != "notes.md" {
 		t.Fatalf("shelf %v", a.sh.items)
 	}
-	tt.Click("打开暂存架")
+	tt.Click("Open Shelf")
 	tt.Frame()
 	tt.Frame()
-	if !a.sh.show || !tt.HasText("关闭暂存架") {
+	if !a.sh.show || !tt.HasText("Close Shelf") {
 		t.Fatalf("shelf not shown: %q", tt.Texts())
 	}
-	tt.Click("关闭暂存架")
+	tt.Click("Close Shelf")
 	tt.Frame()
 	if a.sh.show {
 		t.Fatal("shelf not hidden")
@@ -285,13 +285,13 @@ func TestShelfButtonsWithinPanel(t *testing.T) {
 	tt.SetSize(800, 600)
 	tt.Frame()
 	tt.Frame()
-	panel, ok := tt.Find("暂存架（1）")
+	panel, ok := tt.Find("Shelf (1)")
 	if !ok {
 		t.Fatalf("no shelf: %q", tt.Texts())
 	}
 	_ = panel
 	var rects []ui.Rect
-	for _, s := range []string{"复制到此", "移动到此", "清空"} {
+	for _, s := range []string{"Copy Here", "Move Here", "Clear"} {
 		r, ok := tt.Find(s)
 		if !ok {
 			t.Fatalf("no %s", s)

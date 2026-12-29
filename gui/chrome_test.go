@@ -73,13 +73,13 @@ func pixel(img *image.RGBA, x, y float32) ui.Color {
 func TestStatusBarTwoRows(t *testing.T) {
 	for _, dark := range []bool{false, true} {
 		a, tt := themed(t, dark)
-		top, ok1 := tt.Find("回到起点")
+		top, ok1 := tt.Find("Back to Start")
 		if !ok1 {
 			t.Fatalf("no hint row: %q", tt.Texts())
 		}
-		a.status = "已复制 3 项"
+		a.status = "Copied 3 items"
 		tt.Frame()
-		msg, ok2 := tt.Find("已复制 3 项")
+		msg, ok2 := tt.Find("Copied 3 items")
 		if !ok2 || msg.Y >= top.Y {
 			t.Fatalf("rows: message %v, hints %v", msg, top)
 		}
@@ -111,9 +111,9 @@ func TestStatusDoneDot(t *testing.T) {
 	signal := token("signal", false)
 	// The status bar's top row, under the list, whose cursor row is the
 	// same cyan (the accent): only the row's own pixels count.
-	a.status = "已复制 3 项"
+	a.status = "Copied 3 items"
 	tt.Frame()
-	msg, _ := tt.Find("已复制 3 项")
+	msg, _ := tt.Find("Copied 3 items")
 	row := ui.Rect{X: 0, Y: msg.Y - 2, W: 400, H: msg.H + 4}
 	if n := colorPx(tt, row, signal); n < 8 {
 		t.Fatalf("no dot with a result: %d px", n)
@@ -123,7 +123,7 @@ func TestStatusDoneDot(t *testing.T) {
 	if n := colorPx(tt, row, signal); n != 0 {
 		t.Fatalf("a dot without a result: %d px", n)
 	}
-	a.status = "无法打开：没有权限"
+	a.status = "Unable to open: no permission"
 	tt.Frame()
 	if n := colorPx(tt, row, signal); n != 0 {
 		t.Fatalf("a dot on an error: %d px", n)
@@ -132,7 +132,7 @@ func TestStatusDoneDot(t *testing.T) {
 	a.status = ""
 	a.tab().t.Filter = "txt"
 	tt.Frame()
-	r, ok := tt.Find("过滤：txt")
+	r, ok := tt.Find("Filter: txt")
 	if !ok || colorPx(tt, r, token("signal-text", false)) == 0 {
 		t.Fatalf("filter mark: %v %v", r, ok)
 	}
@@ -147,16 +147,16 @@ func TestTrashDialogDanger(t *testing.T) {
 		if !a.dlgOpen || a.dlg != dlgTrash {
 			t.Fatal("no dialog")
 		}
-		r, ok := tt.Find("移到废纸篓")
+		r, ok := tt.Find("Move to Trash")
 		if !ok {
 			t.Fatalf("no button: %q", tt.Texts())
 		}
 		if n := colorPx(tt, r, token("danger", dark)); n == 0 {
 			t.Errorf("dark=%v: the button's text is not danger", dark)
 		}
-		c, _ := tt.Find("取消")
+		c, _ := tt.Find("Cancel")
 		if n := colorPx(tt, c, token("danger", dark)); n != 0 {
-			t.Errorf("dark=%v: 取消 is danger", dark)
+			t.Errorf("dark=%v: Cancel is danger", dark)
 		}
 		tt.Key(0, ui.KeyEscape)
 	}
@@ -226,7 +226,7 @@ func TestChromeShots(t *testing.T) {
 		a.dataDir = t.TempDir()
 		installed(a, "claude", "codex")
 		a.setDefaultAgent("codex")
-		a.status = "已复制 3 项"
+		a.status = "Copied 3 items"
 		a.showPreview = true
 		a.sh.show = true
 		a.shelve([]string{"/tmp/a.txt", "/tmp/b.txt"})
@@ -344,8 +344,8 @@ func TestHelpSheetKeyGroups(t *testing.T) {
 	a.run("help")
 	tt.Frame()
 	tt.Frame()
-	q, ok1 := tt.Find("速查表（Esc 关闭）")
-	b, ok2 := tt.Access("在设置中修改")
+	q, ok1 := tt.Find("Cheat Sheet (Esc to close)")
+	b, ok2 := tt.Access("Edit in Settings")
 	if !ok1 || !ok2 {
 		t.Fatalf("sheet missing: %q", tt.Texts())
 	}
@@ -414,7 +414,7 @@ func TestTitleBarTips(t *testing.T) {
 			t.Errorf("tip %q lacks its key", tip)
 		}
 	}
-	r, ok := tt.Find("工作区…")
+	r, ok := tt.Find("Workspaces…")
 	if !ok {
 		t.Fatalf("no workspace button: %q", tt.Texts())
 	}
@@ -422,14 +422,14 @@ func TestTitleBarTips(t *testing.T) {
 	tt.Frame()
 	tt.Advance(20 * time.Millisecond)
 	tt.Frame()
-	if !hasPart(tt, "切换、保存、重命名、删除工作区") {
+	if !hasPart(tt, "Switch, save, rename, delete workspaces") {
 		t.Fatalf("no tip at once: %q", tt.Texts())
 	}
 	// Elsewhere (the path capsule's blank end) the default delay holds.
 	tt.Move(1090, 690)
 	tt.Advance(5 * time.Second)
 	tt.Frame()
-	crumb, ok := tt.Find("展开 /")
+	crumb, ok := tt.Find("Expand /")
 	if !ok {
 		t.Fatalf("no crumb: %q", tt.Texts())
 	}
@@ -437,12 +437,12 @@ func TestTitleBarTips(t *testing.T) {
 	tt.Frame()
 	tt.Advance(100 * time.Millisecond)
 	tt.Frame()
-	if tt.HasText("点击空白处或按 g 输入路径") {
+	if tt.HasText("Click the blank space or press g to type a path") {
 		t.Fatal("the window's tip shows at once")
 	}
 	tt.Advance(time.Second)
 	tt.Frame()
-	if !tt.HasText("点击空白处或按 g 输入路径") {
+	if !tt.HasText("Click the blank space or press g to type a path") {
 		t.Fatalf("the window's tip never shows: %q", tt.Texts())
 	}
 }
@@ -461,7 +461,7 @@ func TestAgentSplitButton(t *testing.T) {
 	if more.X <= left.X+left.W {
 		t.Fatalf("segments out of order: %v %v", left, more)
 	}
-	if err := tt.Click("在这里打开默认 Agent"); err != nil || len(fs.openedWith) != 1 {
+	if err := tt.Click("Open the default Agent here"); err != nil || len(fs.openedWith) != 1 {
 		t.Fatalf("left: %v, opened %d", err, len(fs.openedWith))
 	}
 	if err := tt.Click("▾"); err != nil {
@@ -483,11 +483,11 @@ func TestAgentSplitButton(t *testing.T) {
 		t.Fatalf("still enabled: %v", agentIDs(a))
 	}
 	n := len(fs.openedWith)
-	tt.Click("在这里打开默认 Agent")
+	tt.Click("Open the default Agent here")
 	if len(fs.openedWith) != n {
 		t.Fatal("a disabled left segment opened an agent")
 	}
-	info, ok := tt.Access("在这里打开默认 Agent")
+	info, ok := tt.Access("Open the default Agent here")
 	if ok && !info.Disabled {
 		t.Fatal("left segment not disabled")
 	}
@@ -539,7 +539,7 @@ func TestEjectVolume(t *testing.T) {
 	}
 	a.navigate(a.tab(), usb)
 	tt.Frame()
-	if err := tt.Click("推出"); err != nil {
+	if err := tt.Click("Eject"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
@@ -550,14 +550,14 @@ func TestEjectVolume(t *testing.T) {
 	if a.tab().t.Dir != home {
 		t.Fatalf("tab still in %s", a.tab().t.Dir)
 	}
-	if !strings.Contains(a.status, "已推出") {
+	if !strings.Contains(a.status, "Ejected") {
 		t.Fatalf("status %q", a.status)
 	}
 
 	fs.ejectErr = errors.New("busy")
 	a.eject(usb)
 	tt.Frame()
-	if !strings.Contains(a.status, "无法推出") || !strings.Contains(a.status, "busy") {
+	if !strings.Contains(a.status, "Unable to eject") || !strings.Contains(a.status, "busy") {
 		t.Fatalf("status %q", a.status)
 	}
 }
@@ -593,7 +593,7 @@ func TestMenuSingleKeys(t *testing.T) {
 
 // scrollSettings scrolls the settings page to its end.
 func scrollSettings(tt *ui.Tester) {
-	r, _ := tt.Find("终端和编辑器")
+	r, _ := tt.Find("Terminal & Editor")
 	tt.Scroll(r.X+20, r.Y+20, 0, 2000)
 	tt.Frame()
 }
@@ -608,9 +608,9 @@ func TestSettingsFixedSize(t *testing.T) {
 	for p := 0; p <= pageAbout; p++ {
 		a.setPage = p
 		tt.Frame()
-		r, ok := tt.Find("完成")
+		r, ok := tt.Find("Done")
 		if p == 0 {
-			r, ok = tt.Find("保存")
+			r, ok = tt.Find("Save")
 		}
 		if !ok {
 			t.Fatalf("page %d: no button in %q", p, tt.Texts())
@@ -692,7 +692,7 @@ func TestDebugBadges(t *testing.T) {
 	tt.Frame()
 	tt.Frame()
 	before := strings.Join(tt.Texts(), "|")
-	list0, _ := tt.Find("文件")
+	list0, _ := tt.Find("File")
 	cap0, _ := tt.Find("Debug")
 	if cap0 != (ui.Rect{}) {
 		t.Fatal("Debug tag while off")
@@ -711,7 +711,7 @@ func TestDebugBadges(t *testing.T) {
 	}
 	// Layout is unchanged by the badges (the tag adds one item to the
 	// status row, which does not move the panes).
-	list1, _ := tt.Find("文件")
+	list1, _ := tt.Find("File")
 	if list0 != list1 {
 		t.Errorf("list bounds %v -> %v", list0, list1)
 	}
@@ -724,7 +724,7 @@ func TestDebugBadges(t *testing.T) {
 	if a.debugOn || strings.Join(tt.Texts(), "|") != before {
 		t.Errorf("still on after the tag: %v", a.debugOn)
 	}
-	list2, _ := tt.Find("文件")
+	list2, _ := tt.Find("File")
 	if list0 != list2 {
 		t.Errorf("list bounds after off %v -> %v", list0, list2)
 	}
@@ -781,13 +781,13 @@ func TestAboutPage(t *testing.T) {
 	a.dataDir = t.TempDir()
 	a.run("settings")
 	tt.Frame()
-	if err := tt.Click("关于"); err != nil {
+	if err := tt.Click("About"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
 	tt.Frame()
-	for _, s := range []string{"版本 " + appVersion(), "MyGo", mygoVersion(), "Bundle ID", fallbackBundleID, a.dataDir,
-		"项目仓库", "作者网站", "X 主页", "小红书", "GitHub", "致谢开源项目", "Yazi", "声明"} {
+	for _, s := range []string{"Version " + appVersion(), "MyGo", mygoVersion(), "Bundle ID", fallbackBundleID, a.dataDir,
+		"Project Repository", "Author's Website", "X Profile", "Xiaohongshu", "GitHub", "Open-Source Credits", "Yazi", "Disclaimer"} {
 		if !tt.HasText(s) {
 			t.Errorf("about lacks %q: %q", s, tt.Texts())
 		}
@@ -796,7 +796,7 @@ func TestAboutPage(t *testing.T) {
 		t.Error("the avatar does not decode")
 	}
 	sys := a.sys.(*fakeSys)
-	for _, l := range []string{"项目仓库", "小红书", "Yazi"} {
+	for _, l := range []string{"Project Repository", "Xiaohongshu", "Yazi"} {
 		if err := tt.Click(l); err != nil {
 			t.Fatal(err)
 		}
@@ -809,12 +809,12 @@ func TestAboutPage(t *testing.T) {
 	if err := tt.Click(a.dataDir); err != nil {
 		t.Fatal(err)
 	}
-	if a.status != "已复制数据目录路径" || tt.Clipboard() != a.dataDir {
+	if a.status != "Data folder path copied" || tt.Clipboard() != a.dataDir {
 		t.Errorf("copy: %q %q", a.status, tt.Clipboard())
 	}
 	tt.Scroll(550, 400, 0, 2000)
 	tt.Frame()
-	if err := tt.Click("Debug 编号"); err != nil {
+	if err := tt.Click("Debug IDs"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
@@ -887,7 +887,7 @@ func TestDebugShots(t *testing.T) {
 	a.dataDir = t.TempDir()
 	a.debugOn, a.showPreview, a.sh.show = true, true, true
 	a.shelve([]string{"/tmp/a.txt", "/tmp/b.txt"})
-	a.status = "已复制 3 项"
+	a.status = "Copied 3 items"
 	save := func(n string) {
 		tt.Frame()
 		tt.Frame()
@@ -899,7 +899,7 @@ func TestDebugShots(t *testing.T) {
 	a.setLayout(layoutColumns)
 	a.run("settings")
 	save("settings")
-	tt.Click("关于")
+	tt.Click("About")
 	save("about")
 }
 

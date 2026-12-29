@@ -121,25 +121,25 @@ func groupName(id uint32) string {
 
 // kinds name the common extensions, as Finder's 种类 column does.
 var kinds = map[string]string{
-	"pdf": "PDF 文稿", "txt": "纯文本文稿", "md": "Markdown 文稿", "rtf": "RTF 文稿",
-	"html": "HTML 文本", "htm": "HTML 文本", "css": "CSS 样式表", "json": "JSON", "xml": "XML 文本",
-	"yaml": "YAML", "yml": "YAML", "toml": "TOML", "csv": "逗号分隔值", "log": "日志文件",
-	"doc": "Word 文稿", "docx": "Word 文稿", "xls": "Excel 工作簿", "xlsx": "Excel 工作簿",
-	"ppt": "PowerPoint 演示文稿", "pptx": "PowerPoint 演示文稿",
-	"pages": "Pages 文稿", "numbers": "Numbers 电子表格", "key": "Keynote 演示文稿",
-	"png": "PNG 图像", "jpg": "JPEG 图像", "jpeg": "JPEG 图像", "gif": "GIF 图像", "heic": "HEIC 图像",
-	"webp": "WebP 图像", "svg": "SVG 图像", "tiff": "TIFF 图像", "bmp": "BMP 图像", "ico": "图标",
-	"mp4": "MPEG-4 影片", "mov": "QuickTime 影片", "mkv": "Matroska 影片", "avi": "AVI 影片",
-	"mp3": "MP3 音频", "m4a": "Apple MPEG-4 音频", "wav": "WAV 音频", "flac": "FLAC 音频",
-	"zip": "ZIP 归档", "gz": "gzip 压缩归档", "tar": "tar 归档", "7z": "7-Zip 归档", "rar": "RAR 归档",
-	"dmg": "磁盘映像", "iso": "光盘映像", "pkg": "安装器软件包",
-	"ttf": "TrueType 字体", "otf": "OpenType 字体", "ttc": "TrueType 字体集",
-	"pem": "PEM 证书", "cer": "证书", "crt": "证书", "p12": "个人信息交换",
-	"db": "数据库", "sqlite": "SQLite 数据库", "sql": "SQL 脚本",
-	"go": "Go 源代码", "py": "Python 脚本", "js": "JavaScript 脚本", "ts": "TypeScript 源代码",
-	"swift": "Swift 源代码", "c": "C 源代码", "h": "C 头文件", "cpp": "C++ 源代码", "rs": "Rust 源代码",
-	"java": "Java 源代码", "kt": "Kotlin 源代码", "rb": "Ruby 脚本", "sh": "Shell 脚本", "zsh": "Shell 脚本",
-	"plist": "属性列表", "app": "应用程序", "framework": "框架", "bundle": "包",
+	"pdf": "PDF Document", "txt": "Plain Text Document", "md": "Markdown Document", "rtf": "RTF Document",
+	"html": "HTML Text", "htm": "HTML Text", "css": "CSS Style Sheet", "json": "JSON", "xml": "XML Text",
+	"yaml": "YAML", "yml": "YAML", "toml": "TOML", "csv": "Comma-Separated Values", "log": "Log File",
+	"doc": "Word Document", "docx": "Word Document", "xls": "Excel Workbook", "xlsx": "Excel Workbook",
+	"ppt": "PowerPoint Presentation", "pptx": "PowerPoint Presentation",
+	"pages": "Pages Document", "numbers": "Numbers Spreadsheet", "key": "Keynote Presentation",
+	"png": "PNG Image", "jpg": "JPEG Image", "jpeg": "JPEG Image", "gif": "GIF Image", "heic": "HEIC Image",
+	"webp": "WebP Image", "svg": "SVG Image", "tiff": "TIFF Image", "bmp": "BMP Image", "ico": "Icon",
+	"mp4": "MPEG-4 Movie", "mov": "QuickTime Movie", "mkv": "Matroska Movie", "avi": "AVI Movie",
+	"mp3": "MP3 Audio", "m4a": "Apple MPEG-4 Audio", "wav": "WAV Audio", "flac": "FLAC Audio",
+	"zip": "ZIP Archive", "gz": "gzip Archive", "tar": "tar Archive", "7z": "7-Zip Archive", "rar": "RAR Archive",
+	"dmg": "Disk Image", "iso": "CD/DVD Image", "pkg": "Installer Package",
+	"ttf": "TrueType Font", "otf": "OpenType Font", "ttc": "TrueType Collection",
+	"pem": "PEM Certificate", "cer": "Certificate", "crt": "Certificate", "p12": "Personal Information Exchange",
+	"db": "Database", "sqlite": "SQLite Database", "sql": "SQL Script",
+	"go": "Go Source", "py": "Python Script", "js": "JavaScript Script", "ts": "TypeScript Source",
+	"swift": "Swift Source", "c": "C Source", "h": "C Header", "cpp": "C++ Source", "rs": "Rust Source",
+	"java": "Java Source", "kt": "Kotlin Source", "rb": "Ruby Script", "sh": "Shell Script", "zsh": "Shell Script",
+	"plist": "Property List", "app": "Application", "framework": "Framework", "bundle": "Package",
 }
 
 // Kind names the kind of an item named name: Finder's name of its
@@ -152,17 +152,17 @@ func Kind(name string, dir, link bool) string {
 	k, known := kinds[ext]
 	switch {
 	case link:
-		return "替身（符号链接）"
+		return "Alias (symlink)"
 	case dir && known && (ext == "app" || ext == "framework" || ext == "bundle"):
 		return k
 	case dir:
-		return "文件夹"
+		return "Folder"
 	case known:
 		return k
 	case ext != "":
-		return strings.ToUpper(ext) + " 文件"
+		return strings.ToUpper(ext) + " File"
 	}
-	return "文稿"
+	return "Document"
 }
 
 // Stats counts a folder: its direct items, of them the files and the
@@ -241,7 +241,7 @@ func Bytes(n int64) string {
 		}
 		b.WriteRune(r)
 	}
-	return b.String() + " 字节"
+	return b.String() + " bytes"
 }
 
 // SetPerm sets the nine permission bits of path, keeping setuid, setgid
@@ -266,5 +266,5 @@ func SizeLong(n int64) string {
 		}
 		b.WriteRune(r)
 	}
-	return Size(n) + "（" + b.String() + " 字节）"
+	return Size(n) + " (" + b.String() + " bytes)"
 }

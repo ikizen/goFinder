@@ -20,7 +20,7 @@ func (a *app) startHereItem(m *ui.Menu, pi int, e vfs.Entry) {
 	}
 	on := *a.startDirOf(pi) == e.Path
 	m.Separator()
-	if m.Item("设为起点").Checked(on).Chosen() {
+	if m.Item("Set as Start Point").Checked(on).Chosen() {
 		a.setStartDir(pi, e.Path, !on)
 	}
 }
@@ -39,10 +39,10 @@ func (a *app) startDirOf(pi int) *string {
 func (a *app) setStartDir(pi int, dir string, on bool) {
 	if on {
 		*a.startDirOf(pi) = dir
-		a.status = "已把 " + filepath.Base(dir) + " 设为起点"
+		a.status = "Set " + filepath.Base(dir) + " as the start folder"
 	} else {
 		*a.startDirOf(pi) = ""
-		a.status = "已取消起点"
+		a.status = "Start folder cleared"
 	}
 	a.saveConfig()
 }
@@ -76,9 +76,9 @@ func (a *app) startLabel() string {
 	}
 	switch a.layout {
 	case layoutDual:
-		return "左：" + short(0) + "　右：" + short(1)
+		return "Left: " + short(0) + " · Right: " + short(1)
 	case layoutRows:
-		return "上：" + short(0) + "　下：" + short(1)
+		return "Top: " + short(0) + " · Bottom: " + short(1)
 	}
-	return "起点：" + short(0)
+	return "Start: " + short(0)
 }

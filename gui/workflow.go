@@ -36,7 +36,7 @@ func (a *app) loadShelf() {
 		items = shelf.Existing(items) // drop what was deleted meanwhile
 		a.post(func() {
 			if err != nil {
-				a.status = "无法读取暂存架：" + err.Error()
+				a.status = "Unable to read the shelf: " + err.Error()
 				return
 			}
 			a.sh.items, _ = shelf.Add(items, a.sh.items...)
@@ -51,7 +51,7 @@ func (a *app) saveShelf() {
 	f, items := a.sh.file, slices.Clone(a.sh.items)
 	a.async(func() {
 		if err := (shelf.File{Path: f}).Save(items); err != nil {
-			a.post(func() { a.status = "无法保存暂存架：" + err.Error() })
+			a.post(func() { a.status = "Unable to save the shelf: " + err.Error() })
 		}
 	})
 }
@@ -66,14 +66,14 @@ func (a *app) shelve(ps []string) {
 	}
 	if len(ok) == 0 {
 		if len(ps) > 0 {
-			a.status = "压缩包内的项目不能加入暂存架"
+			a.status = "Items inside an archive can't be added to the shelf"
 		}
 		return
 	}
 	var n int
 	a.sh.items, n = shelf.Add(a.sh.items, ok...)
 	a.sh.show = true
-	a.status = fmt.Sprintf("已加入暂存架 %d 项，共 %d 项", n, len(a.sh.items))
+	a.status = fmt.Sprintf("Added %d items to the shelf, %d in total", n, len(a.sh.items))
 	if n > 0 {
 		a.saveShelf()
 	}
@@ -90,7 +90,7 @@ func (a *app) unshelve(ps ...string) {
 // Moved items leave the shelf; copied ones stay for the next folder.
 func (a *app) shelfTo(ts *tabState, move bool) {
 	if len(a.sh.items) == 0 {
-		a.status = "暂存架是空的"
+		a.status = "The shelf is empty"
 		return
 	}
 	if a.readOnly(ts) {
@@ -100,8 +100,8 @@ func (a *app) shelfTo(ts *tabState, move bool) {
 	if !a.beginFileOp() {
 		return
 	}
-	verb := map[bool]string{false: "复制", true: "移动"}[move]
-	a.status = fmt.Sprintf("正在把暂存架的 %d 项%s到这里…", len(srcs), verb)
+	ing, past := copyMoveVerb(move)
+	a.status = fmt.Sprintf("%s %d shelf items here…", ing, len(srcs))
 	a.async(func() {
 		before := sourceInfo(srcs)
 		var out []string
@@ -123,9 +123,9 @@ func (a *app) shelfTo(ts *tabState, move bool) {
 		}
 		a.post(func() {
 			if err != nil {
-				a.status = verb + "失败：" + err.Error()
+				a.status = ing + " failed: " + err.Error()
 			} else {
-				a.status = fmt.Sprintf("已从暂存架%s %d 项", verb, len(out))
+				a.status = fmt.Sprintf("%s %d items from the shelf", past, len(out))
 			}
 			a.finishFileOp(step)
 			a.unshelve(gone...)
@@ -157,36 +157,36 @@ func (a *app) shelfView(c *ui.Context) {
 	}
 	defer func() { a.dbg(c, col, "shelf") }()
 	col.Children(func() {
-		ui.Text(c, fmt.Sprintf("暂存架（%d）", len(a.sh.items))).Bold()
+		ui.Text(c, fmt.Sprintf("Shelf (%d)", len(a.sh.items))).Bold()
 		empty := len(a.sh.items) == 0
 		// The three buttons share the row and may shrink: no overflow.
 		ui.Row(c).Gap(4).Children(func() {
-			if faceButton(c.Key("shc"), "复制到此", "ink", empty).Padding(0, px("space-1")).Grow(1).Shrink(1).MinWidth(0).Tooltip(a.keyTip("shelf.copy", "复制到当前文件夹")).Clicked() {
+			if faceButton(c.Key("shc"), "Copy Here", "ink", empty).Padding(0, px("space-1")).Grow(1).Shrink(1).MinWidth(0).Tooltip(a.keyTip("shelf.copy", "Copy to Current Folder")).Clicked() {
 				a.run("shelf.copy")
 			}
-			if faceButton(c.Key("shm"), "移动到此", "ink", empty).Padding(0, px("space-1")).Grow(1).Shrink(1).MinWidth(0).Tooltip(a.keyTip("shelf.move", "移动到当前文件夹")).Clicked() {
+			if faceButton(c.Key("shm"), "Move Here", "ink", empty).Padding(0, px("space-1")).Grow(1).Shrink(1).MinWidth(0).Tooltip(a.keyTip("shelf.move", "Move to Current Folder")).Clicked() {
 				a.run("shelf.move")
 			}
-			if faceButton(c.Key("shx"), "清空", "ink", empty).Padding(0, px("space-1")).Grow(1).Shrink(1).MinWidth(0).Clicked() {
+			if faceButton(c.Key("shx"), "Clear", "ink", empty).Padding(0, px("space-1")).Grow(1).Shrink(1).MinWidth(0).Clicked() {
 				a.run("shelf.clear")
 			}
 		})
 		if empty {
-			uiCaption(c, a.keyTip("shelf.add", "加入选中项")+"，或把文件从 Finder 拖到这里", "muted")
+			uiCaption(c, a.keyTip("shelf.add", "Add selected items")+", or drag files here from Finder", "muted")
 			return
 		}
 		ui.Scroll(c).Grow(1).Children(func() {
 			for _, p := range a.sh.items {
 				ui.Row(c.Key("sh:" + p)).Gap(4).AlignItems(ui.Center).Children(func() {
 					ui.Text(c, midTrunc(filepath.Base(p), 20)).SingleLine().Grow(1).Shrink(1).MinWidth(0).Tooltip(p)
-					if ui.Button(c.Key("x"), "×").Tooltip("从暂存架移除").Clicked() {
+					if ui.Button(c.Key("x"), "×").Tooltip("Remove from Shelf").Clicked() {
 						a.unshelve(p)
 					}
 				}).ContextMenu(func(m *ui.Menu) {
-					if m.Item("在 Finder 中显示").Chosen() {
+					if m.Item("Reveal in Finder").Chosen() {
 						a.sys.Reveal(p)
 					}
-					if m.Item("从暂存架移除").Chosen() {
+					if m.Item("Remove from Shelf").Chosen() {
 						a.unshelve(p)
 					}
 				})
@@ -316,7 +316,7 @@ func (a *app) workspaceRenameDialog(name string) {
 func (a *app) renameWorkspace(old, name string) {
 	name = workspace.CleanName(name)
 	if name == "" || old == "" || a.dataDir == "" {
-		a.status = "请输入工作区名称"
+		a.status = "Enter a workspace name"
 		return
 	}
 	if name == old {
@@ -327,13 +327,13 @@ func (a *app) renameWorkspace(old, name string) {
 	a.async(func() {
 		var err error
 		if _, e := os.Stat(to); e == nil && !strings.EqualFold(old, name) {
-			err = fmt.Errorf("已有名为「%s」的工作区", name)
+			err = fmt.Errorf("A workspace named “%s” already exists", name)
 		} else {
 			err = os.Rename(from, to)
 		}
 		a.post(func() {
 			if err != nil {
-				a.status = "无法重命名工作区：" + err.Error()
+				a.status = "Unable to rename the workspace: " + err.Error()
 				return
 			}
 			if i := slices.Index(order, old); i >= 0 {
@@ -351,7 +351,7 @@ func (a *app) renameWorkspace(old, name string) {
 			}
 			a.wsList = order
 			a.saveConfig()
-			a.status = "已把工作区「" + old + "」重命名为「" + name + "」"
+			a.status = "Renamed workspace “" + old + "” to “" + name + "”"
 			a.listWorkspaces()
 		})
 	})
@@ -364,7 +364,7 @@ func (a *app) deleteWorkspace(name string) {
 		return
 	}
 	if name == a.cfg.DefaultWorkspace {
-		a.status = "默认工作区「" + name + "」不能删除，只能重命名"
+		a.status = "The default workspace “" + name + "” can't be deleted, only renamed"
 		return
 	}
 	p := a.wsPath(name)
@@ -372,7 +372,7 @@ func (a *app) deleteWorkspace(name string) {
 		err := a.sys.Trash(p)
 		a.post(func() {
 			if err != nil {
-				a.status = "无法删除工作区：" + err.Error()
+				a.status = "Unable to delete the workspace: " + err.Error()
 				return
 			}
 			a.cfg.Workspaces = slices.DeleteFunc(slices.Clone(a.cfg.Workspaces), func(n string) bool { return n == name })
@@ -387,7 +387,7 @@ func (a *app) deleteWorkspace(name string) {
 				}
 			}
 			a.saveConfig()
-			a.status = "已删除工作区「" + name + "」（已移到废纸篓）"
+			a.status = "Deleted workspace “" + name + "” (moved to the Trash)"
 			a.listWorkspaces()
 		})
 	})
@@ -396,12 +396,12 @@ func (a *app) deleteWorkspace(name string) {
 // workspaceMenu is a workspace's menu: rename, and delete unless it is
 // the default.
 func (a *app) workspaceMenu(m *ui.Menu, name string) {
-	if m.Item("重命名…").Chosen() {
+	if m.Item("Rename…").Chosen() {
 		a.workspaceRenameDialog(name)
 	}
-	del := m.Item("删除").Disabled(name == a.cfg.DefaultWorkspace)
+	del := m.Item("Delete").Disabled(name == a.cfg.DefaultWorkspace)
 	if name == a.cfg.DefaultWorkspace {
-		del.Tooltip("默认工作区不能删除，只能重命名")
+		del.Tooltip("The default workspace can't be deleted, only renamed")
 	}
 	if del.Chosen() {
 		a.deleteWorkspace(name)
@@ -468,14 +468,14 @@ func (a *app) listWorkspaces() {
 // side by side; Documents one above the other. The first is the default
 // workspace, which cannot be deleted.
 var demoWorkspaces = []struct{ name, layout, sub string }{
-	{"默认工作区", "columns", ""},
-	{"下载", "dual", "Downloads"},
-	{"文稿", "rows", "Documents"},
+	{"Default workspace", "columns", ""},
+	{"Downloads", "dual", "Downloads"},
+	{"Documents", "rows", "Documents"},
 }
 
 // oldDemoNames are the demo workspaces' names of 0.18.4, and their new
 // ones.
-var oldDemoNames = []struct{ old, new string }{{"Home", "默认工作区"}, {"Download", "下载"}, {"Documents", "文稿"}}
+var oldDemoNames = []struct{ old, new string }{{"Home", "Default workspace"}, {"Download", "Downloads"}, {"Documents", "Documents"}}
 
 // migrateDemoNames renames the demo workspaces of 0.18.4 in dir to their
 // Chinese names, where the new name is free, and returns old → new.
@@ -531,7 +531,7 @@ func orderWorkspaces(names, order []string) []string {
 func (a *app) saveWorkspace(name string) {
 	name = workspace.CleanName(name)
 	if name == "" || a.dataDir == "" {
-		a.status = "请输入工作区名称"
+		a.status = "Enter a workspace name"
 		return
 	}
 	p, s := a.wsPath(name), a.snapshot()
@@ -539,11 +539,11 @@ func (a *app) saveWorkspace(name string) {
 		err := workspace.Write(p, s)
 		a.post(func() {
 			if err != nil {
-				a.status = "无法保存工作区：" + err.Error()
+				a.status = "Unable to save the workspace: " + err.Error()
 				return
 			}
 			a.wsCur = name
-			a.status = "已保存工作区「" + name + "」"
+			a.status = "Saved workspace “" + name + "”"
 			if !slices.Contains(a.cfg.Workspaces, name) {
 				a.cfg.Workspaces = append(a.cfg.Workspaces, name) // a new one comes last
 				a.saveConfig()
@@ -556,7 +556,7 @@ func (a *app) saveWorkspace(name string) {
 // workspaceAt switches to the n-th saved workspace (1–9).
 func (a *app) workspaceAt(n int) {
 	if n > len(a.wsList) {
-		a.status = fmt.Sprintf("没有第 %d 个工作区：%s", n, a.keyTip("workspace", "保存当前布局"))
+		a.status = fmt.Sprintf("No workspace %d: %s", n, a.keyTip("workspace", "Save the current layout"))
 		return
 	}
 	a.switchWorkspace(a.wsList[n-1])
@@ -567,7 +567,7 @@ func (a *app) workspaceAt(n int) {
 func (a *app) stepWorkspace(d int) {
 	n := len(a.wsList)
 	if n == 0 {
-		a.status = "还没有工作区：" + a.keyTip("workspace", "保存当前布局")
+		a.status = "No workspaces yet: " + a.keyTip("workspace", "Save the current layout")
 		return
 	}
 	i := slices.Index(a.wsList, a.wsCur)
@@ -599,14 +599,14 @@ func (a *app) switchWorkspace(name string) {
 		a.post(func() {
 			a.wsBusy = false
 			if err != nil {
-				a.status = "无法切换到工作区「" + name + "」：" + err.Error()
+				a.status = "Unable to switch to workspace “" + name + "”: " + err.Error()
 				a.listWorkspaces()
 				return
 			}
 			a.applyState(ns)
 			a.loadAll()
 			a.wsCur = name
-			a.status = fmt.Sprintf("工作区「%s」", name)
+			a.status = fmt.Sprintf("Workspace “%s”", name)
 		})
 	})
 }
@@ -618,10 +618,10 @@ func (a *app) workspaceButtons(c *ui.Context) {
 	if n := len(a.wsList); n > 0 {
 		a.wsSel = slices.Index(a.wsList, a.wsCur)
 		parts := ui.SegmentedBase(c.Key("tb:ws"), &a.wsSel, n)
-		parts.Track.Label("工作区").Radius(px("radius-pill")).Background(tok(c, "surface-200")).
+		parts.Track.Label("Workspace").Radius(px("radius-pill")).Background(tok(c, "surface-200")).
 			AlignItems(ui.Center).Gap(0).Shrink(0)
 		for i, name := range a.wsList {
-			tip := "切换到工作区「" + name + "」"
+			tip := "Switch to workspace “" + name + "”"
 			if i < 9 {
 				tip = a.tip(fmt.Sprintf("ws.%d", i+1), tip)
 			}
@@ -671,7 +671,7 @@ func (a *app) moveWorkspace(from, to string) {
 	a.wsPick = from
 	a.cfg.Workspaces = slices.Clone(list)
 	a.saveConfig()
-	a.status = fmt.Sprintf("已调整工作区「%s」顺序", from)
+	a.status = fmt.Sprintf("Reordered workspace “%s”", from)
 }
 
 func (a *app) workspaceView(c *ui.Context) {
@@ -680,9 +680,9 @@ func (a *app) workspaceView(c *ui.Context) {
 		wc := ui.Column(c).Width(420).Gap(10)
 		defer func() { a.dbg(c, wc, "dlg.workspace") }()
 		wc.Children(func() {
-			ui.Text(c, "工作区").Bold()
+			ui.Text(c, "Workspace").Bold()
 			if len(a.wsList) == 0 {
-				ui.Text(c, "还没有保存的工作区").FontSize(12).TextColor(t.TextMuted)
+				ui.Text(c, "No saved workspaces yet").FontSize(12).TextColor(t.TextMuted)
 			} else {
 				if !slices.Contains(a.wsList, a.wsPick) {
 					a.wsPick = a.wsList[0]
@@ -755,40 +755,40 @@ func (a *app) workspaceView(c *ui.Context) {
 						})
 					}
 				})
-				uiCaption(c, "拖动卡片可调整顺序（对应 "+a.firstKey("ws.1")+"–"+a.firstKey("ws.9")+" 快捷键）", "muted")
+				uiCaption(c, "Drag the cards to reorder (shortcut "+a.firstKey("ws.1")+"–"+a.firstKey("ws.9")+")", "muted")
 				ui.Divider(c)
 				isDef := a.wsPick == a.cfg.DefaultWorkspace
 				ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
-					del := ui.Button(c.Key("wsdelete"), "删除").Disabled(isDef)
+					del := ui.Button(c.Key("wsdelete"), "Delete").Disabled(isDef)
 					if isDef {
-						del.Tooltip("默认工作区不能删除，只能重命名")
+						del.Tooltip("The default workspace can't be deleted, only renamed")
 					}
 					if del.Clicked() {
 						a.deleteWorkspace(a.wsPick)
 					}
-					if ui.Button(c.Key("wsrename"), "重命名").Clicked() {
+					if ui.Button(c.Key("wsrename"), "Rename").Clicked() {
 						a.workspaceRenameDialog(a.wsPick)
 					}
-					if ui.PrimaryButton(c.Key("wsoverwrite"), "覆盖保存").Clicked() {
+					if ui.PrimaryButton(c.Key("wsoverwrite"), "Save Over").Clicked() {
 						a.dlgOpen = false
 						a.saveWorkspace(a.wsPick)
 					}
 					if isDef {
-						uiCaption(c, "默认工作区", "muted")
+						uiCaption(c, "Default workspace", "muted")
 					}
 				})
 				ui.Divider(c)
 			}
-			ui.Text(c, "将当前布局和当前路径保存成新工作区（按 "+a.firstKey("ws.1")+"–"+a.firstKey("ws.9")+"、"+a.firstKey("ws.prev")+" "+a.firstKey("ws.next")+" 切换）：").FontSize(12)
+			ui.Text(c, "Save the current layout and paths as a new workspace (press "+a.firstKey("ws.1")+"–"+a.firstKey("ws.9")+", "+a.firstKey("ws.prev")+" "+a.firstKey("ws.next")+" to switch):").FontSize(12)
 			ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
-				in := ui.TextInput(c.Key("wsname"), &a.dlgText).Label("名称").Placeholder("名称").AutoFocus().Grow(1)
-				if ui.Button(c.Key("wssave"), "保存").Clicked() || in.Submitted() {
+				in := ui.TextInput(c.Key("wsname"), &a.dlgText).Label("Name").Placeholder("Name").AutoFocus().Grow(1)
+				if ui.Button(c.Key("wssave"), "Save").Clicked() || in.Submitted() {
 					a.dlgOpen = false
 					a.saveWorkspace(a.dlgText)
 				}
 			})
 			ui.Row(c).Justify(ui.End).Children(func() {
-				if ui.Button(c.Key("wsclose"), "关闭").Clicked() {
+				if ui.Button(c.Key("wsclose"), "Close").Clicked() {
 					a.dlgOpen = false
 				}
 			})

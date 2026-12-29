@@ -231,8 +231,8 @@ func kindOf(home, p string) Kind {
 }
 
 var names = map[Kind]string{
-	Desktop: "桌面", Downloads: "下载", Documents: "文稿", Pictures: "图片",
-	Music: "音乐", Movies: "影片", Applications: "应用程序", ICloud: "iCloud云盘",
+	Desktop: "Desktop", Downloads: "Downloads", Documents: "Documents", Pictures: "Pictures",
+	Music: "Music", Movies: "Movie", Applications: "Applications", ICloud: "iCloud Drive",
 }
 
 func defaultName(home, p string, k Kind) string {

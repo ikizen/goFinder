@@ -136,7 +136,7 @@ func appVersion() string {
 	if v := mygo.App.Version(); v != "" {
 		return v
 	}
-	return "开发版"
+	return "Development Build"
 }
 
 // buildInfo is the commit this build was made from and its time, as

@@ -29,7 +29,7 @@ func snapshot(path string) ([32]byte, error) {
 		}
 		n++
 		if n > 10000 {
-			return errors.New("目录超过 10000 项，无法安全撤销")
+			return errors.New("The folder has more than 10000 items; cannot undo safely")
 		}
 		i, err := d.Info()
 		if err != nil {
@@ -72,7 +72,7 @@ func Same(path string, before os.FileInfo) bool {
 
 func (e Entry) Undo(trash func(string) error) error {
 	if !Same(e.Current, e.info) {
-		return errors.New("文件已丢失或被替换：" + e.Current)
+		return errors.New("The file is missing or was replaced: " + e.Current)
 	}
 	if e.Original == "" {
 		d, err := snapshot(e.Current)
@@ -80,12 +80,12 @@ func (e Entry) Undo(trash func(string) error) error {
 			return err
 		}
 		if d != e.digest {
-			return errors.New("文件内容或属性已改变，无法安全撤销：" + e.Current)
+			return errors.New("The file's content or attributes changed; cannot undo safely: " + e.Current)
 		}
 		return trash(e.Current)
 	}
 	if _, err := os.Lstat(e.Original); !errors.Is(err, fs.ErrNotExist) {
-		return errors.New("原位置已存在项目或不可访问：" + e.Original)
+		return errors.New("The original location already holds an item or is not accessible: " + e.Original)
 	}
 	return macfile.Restore(e.Current, e.Original)
 }

@@ -1,28 +1,27 @@
 {
-  "name": "goFinder",
-  "identifier": "io.github.aoyamashou.gofinder",
+  "name": "goFinder English",
+  "identifier": "io.github.ikizen.gofinder.english",
   "version": "0.18.27",
   "out": "build",
-  "updates": {
-    "publicKey": "kHx9kxI0PN4crRVqTZZKi4gHLe1PW+G3eHXoo7WwrE8=",
-    "github": "aoyamashou/goFinder"
-  },
   "macos": {
-    "signingIdentity": "Developer ID Application: Zhengxi Zhou (94479PZ7X4)",
     "infoPlist": {
-      "NSAppleEventsUsageDescription": "goFinder 需要控制访达（Finder）以支持「使用 Finder 打开」功能。",
+      "NSAppleEventsUsageDescription": "goFinder needs to control Finder for its \"Open with Finder\" feature.",
       "CFBundleDocumentTypes": [
         {
           "CFBundleTypeName": "Folder",
           "CFBundleTypeRole": "Viewer",
           "LSHandlerRank": "Alternate",
-          "LSItemContentTypes": ["public.folder"]
+          "LSItemContentTypes": [
+            "public.folder"
+          ]
         },
         {
           "CFBundleTypeName": "Item",
           "CFBundleTypeRole": "Viewer",
           "LSHandlerRank": "None",
-          "LSItemContentTypes": ["public.item"]
+          "LSItemContentTypes": [
+            "public.item"
+          ]
         }
       ]
     }

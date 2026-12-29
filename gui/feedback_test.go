@@ -19,12 +19,12 @@ func TestFeedbackCopyKeys(t *testing.T) {
 		toNotes(a, tt)
 		tt.Key(0, ui.KeyC)
 		tt.Frame()
-		if len(a.clip) != 0 || tt.HasText("已复制 1 项") {
+		if len(a.clip) != 0 || tt.HasText("Copied 1 item") {
 			t.Fatal("single copy ran before double-tap deadline")
 		}
 		tt.Advance(keymap.DoubleTap + time.Millisecond)
 		tt.Frame()
-		if !tt.HasText("已复制 1 项") || len(a.clip) != 1 {
+		if !tt.HasText("Copied 1 item") || len(a.clip) != 1 {
 			t.Fatalf("copy: %q %v", tt.Texts(), a.clip)
 		}
 	})
@@ -34,7 +34,7 @@ func TestFeedbackCopyKeys(t *testing.T) {
 		tt.Key(0, ui.KeyC)
 		tt.Key(0, ui.KeyC)
 		tt.Frame()
-		if !tt.HasText("已复制路径") || len(a.clip) != 0 || tt.HasText("已复制 1 项") {
+		if !tt.HasText("Path copied") || len(a.clip) != 0 || tt.HasText("Copied 1 item") {
 			t.Fatal(tt.Texts(), a.clip)
 		}
 	})
@@ -49,7 +49,7 @@ func TestFeedbackEmptyAndZip(t *testing.T) {
 	a.tab().sel.Clear()
 	a.run("copy")
 	tt.Frame()
-	if len(a.clip) != 1 || a.clip[0] != "previous" || !a.clipCut || !tt.HasText("没有选中的项目") {
+	if len(a.clip) != 1 || a.clip[0] != "previous" || !a.clipCut || !tt.HasText("No selected items") {
 		t.Fatal(a.clip, a.clipCut, tt.Texts())
 	}
 	addZip(t, root)
@@ -57,7 +57,7 @@ func TestFeedbackEmptyAndZip(t *testing.T) {
 	tt.Frame()
 	a.run("cut")
 	tt.Frame()
-	if !tt.HasText("压缩包内不能剪切") || a.clip[0] != "previous" {
+	if !tt.HasText("Can't cut inside an archive") || a.clip[0] != "previous" {
 		t.Fatal(tt.Texts(), a.clip)
 	}
 }
@@ -67,29 +67,29 @@ func TestFeedbackStartAndHidden(t *testing.T) {
 	*a.startDirOf(a.active) = root
 	a.run("go.start")
 	tt.Frame()
-	if !tt.HasText("已在起点") {
+	if !tt.HasText("Already at the start folder") {
 		t.Fatal(tt.Texts())
 	}
 	*a.startDirOf(a.active) = filepath.Join(root, "alpha")
 	a.run("go.start")
 	tt.Frame()
-	if !tt.HasText("已回到起点") {
+	if !tt.HasText("Returned to the start folder") {
 		t.Fatal(tt.Texts())
 	}
 	*a.startDirOf(a.active) = filepath.Join(root, "missing")
 	a.run("go.start")
 	tt.Frame()
-	if !tt.HasText("起点不可用，已回到主目录") {
+	if !tt.HasText("The start folder is unavailable; went to the home folder") {
 		t.Fatal(tt.Texts())
 	}
 	a.run("hidden")
 	tt.Frame()
-	if !tt.HasText("已显示隐藏文件") {
+	if !tt.HasText("Hidden files shown") {
 		t.Fatal(tt.Texts())
 	}
 	a.run("hidden")
 	tt.Frame()
-	if !tt.HasText("已隐藏隐藏文件") {
+	if !tt.HasText("Hidden files hidden") {
 		t.Fatal(tt.Texts())
 	}
 }
@@ -101,7 +101,7 @@ func TestFeedbackSortingAndRemap(t *testing.T) {
 	if a.feedbackShowing {
 		t.Fatal("opening sort displayed feedback")
 	}
-	if err := tt.ChooseMenuItem("名称"); err != nil {
+	if err := tt.ChooseMenuItem("Name"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
@@ -110,23 +110,23 @@ func TestFeedbackSortingAndRemap(t *testing.T) {
 	}
 	a.run("sortmenu")
 	tt.Frame()
-	if err := tt.ChooseMenuItem("大小"); err != nil {
+	if err := tt.ChooseMenuItem("Size"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
-	if !tt.HasText("按大小升序") {
+	if !tt.HasText("Size · ascending") {
 		t.Fatal(tt.Texts())
 	}
 	a.buildMenu()
 	a.menu.items["sort.desc"].Click(nil, nil)
 	tt.Frame()
-	if !tt.HasText("按大小降序") {
+	if !tt.HasText("Size · descending") {
 		t.Fatal(tt.Texts())
 	}
 	b, bt, _, _ := setupWith(t, testConfig(), `{"hidden":["z"]}`)
 	bt.Key(0, ui.KeyZ)
 	bt.Frame()
-	if !b.tab().t.ShowHidden || !bt.HasText("已显示隐藏文件") {
+	if !b.tab().t.ShowHidden || !bt.HasText("Hidden files shown") {
 		t.Fatal(bt.Texts())
 	}
 }
@@ -135,7 +135,7 @@ func TestFeedbackExpiryAndPointer(t *testing.T) {
 	a, tt, _, _ := setup(t)
 	a.run("hidden")
 	tt.Frame()
-	if !tt.HasText("已显示隐藏文件") {
+	if !tt.HasText("Hidden files shown") {
 		t.Fatal(tt.Texts())
 	}
 	tt.Advance(time.Second)
@@ -143,12 +143,12 @@ func TestFeedbackExpiryAndPointer(t *testing.T) {
 	tt.Frame()
 	tt.Advance(time.Second)
 	tt.Frame()
-	if !tt.HasText("已隐藏隐藏文件") {
+	if !tt.HasText("Hidden files hidden") {
 		t.Fatal("replacement did not reset duration")
 	}
 	tt.Advance(501 * time.Millisecond)
 	tt.Frame()
-	if tt.HasText("已隐藏隐藏文件") {
+	if tt.HasText("Hidden files hidden") {
 		t.Fatal("toast did not expire")
 	}
 	// Aim at a file row while the pass-through viewport is showing.
@@ -175,7 +175,7 @@ func TestFeedbackShots(t *testing.T) {
 		a.run("hidden")
 		tt.Frame()
 		tt.Frame()
-		if !tt.HasText("已显示隐藏文件") {
+		if !tt.HasText("Hidden files shown") {
 			t.Fatal(strings.Join(tt.Texts(), ","))
 		}
 		writePNG(t, filepath.Join(dir, "shortcut-feedback-"+mode+".png"), tt.Image())
@@ -195,7 +195,7 @@ func TestFeedbackClickThroughToast(t *testing.T) {
 	tt.Frame()
 	a.run("hidden")
 	tt.Frame()
-	toast, ok := tt.Find("已显示隐藏文件")
+	toast, ok := tt.Find("Hidden files shown")
 	if !ok {
 		t.Fatal("missing toast")
 	}
@@ -223,7 +223,7 @@ func TestFeedbackHoverBehavior(t *testing.T) {
 	a, tt, _, _ := setup(t)
 	a.run("hidden")
 	tt.Frame()
-	r, ok := tt.Find("已显示隐藏文件")
+	r, ok := tt.Find("Hidden files shown")
 	if !ok {
 		t.Fatal("missing toast")
 	}
@@ -231,7 +231,7 @@ func TestFeedbackHoverBehavior(t *testing.T) {
 	tt.Frame()
 	tt.Advance(1501 * time.Millisecond)
 	tt.Frame()
-	if tt.HasText("已显示隐藏文件") {
+	if tt.HasText("Hidden files hidden") {
 		t.Fatal("pass-through toast unexpectedly held open")
 	}
 }

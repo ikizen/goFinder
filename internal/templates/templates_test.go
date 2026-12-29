@@ -16,7 +16,7 @@ func TestEnsureListRead(t *testing.T) {
 		t.Fatalf("List = %v", got)
 	}
 	b, err := Read(dir, "Untitled.md")
-	if err != nil || string(b) != "# 标题\n\n" {
+	if err != nil || string(b) != "# Title\n\n" {
 		t.Fatalf("Read = %q %v", b, err)
 	}
 	// The user's choices stay: Ensure does not refill an existing folder.

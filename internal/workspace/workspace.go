@@ -74,7 +74,7 @@ func Read(path string) (State, error) {
 		return s, err
 	}
 	if !s.Valid() {
-		return s, errors.New("没有可恢复的标签页")
+		return s, errors.New("No tabs to restore")
 	}
 	return s, nil
 }

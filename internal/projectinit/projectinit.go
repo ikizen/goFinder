@@ -42,7 +42,7 @@ func Init(dir string, opts Options, gitInit func(string) error) []Result {
 	// Do not follow a project root that has been replaced by a symlink.
 	st, rootErr := os.Lstat(dir)
 	if rootErr == nil && !st.IsDir() {
-		rootErr = fmt.Errorf("目标不是文件夹：%s", dir)
+		rootErr = fmt.Errorf("The target is not a folder: %s", dir)
 	}
 	file := func(name, body string) {
 		if rootErr != nil {
@@ -105,7 +105,7 @@ func makeSkills(dir, name string) (bool, error) {
 				return false, statErr
 			}
 			if !st.IsDir() {
-				return false, fmt.Errorf("已有同名项不是普通目录：%s", dir)
+				return false, fmt.Errorf("An item with the same name exists and is not a plain directory: %s", dir)
 			}
 			if part == "skills" {
 				return true, nil

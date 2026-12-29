@@ -6,6 +6,7 @@ import (
 	"image/png"
 	"os"
 	"path/filepath"
+	"slices"
 	"testing"
 
 	"github.com/egoist/mygo/ui"
@@ -50,7 +51,7 @@ func TestNoToolbarAndDarkByDefault(t *testing.T) {
 	}
 	a, tt, _, _ := setupWith(t, cfg, "")
 	tt.Frame()
-	if tt.HasText("‹ 后退") || tt.HasText("后退") {
+	if slices.Contains(tt.Texts(), "‹ Back") || slices.Contains(tt.Texts(), "Back") {
 		t.Fatalf("a toolbar shows: %q", tt.Texts())
 	}
 	if _, ok := a.km.Action("toolbar"); ok {

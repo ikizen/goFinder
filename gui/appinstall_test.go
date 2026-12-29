@@ -38,7 +38,7 @@ func selectInstallFixture(t *testing.T, a *app, tt *ui.Tester, root string) stri
 }
 
 func TestAppInstallOpenMenu(t *testing.T) {
-	for _, choice := range []string{"打开", installTitle, installUnquarantineTitle, "cancel"} {
+	for _, choice := range []string{"Open", installTitle, installUnquarantineTitle, "cancel"} {
 		t.Run(choice, func(t *testing.T) {
 			a, tt, fs, root := setup(t)
 			path := selectInstallFixture(t, a, tt, root)
@@ -47,7 +47,7 @@ func TestAppInstallOpenMenu(t *testing.T) {
 			if len(fs.opened) != 0 || len(fs.installs) != 0 || a.tab().t.Dir != root {
 				t.Fatal("open caused side effect")
 			}
-			for _, label := range []string{"打开", installTitle, installUnquarantineTitle} {
+			for _, label := range []string{"Open", installTitle, installUnquarantineTitle} {
 				if !tt.HasText(label) {
 					t.Fatalf("missing %s: %q", label, tt.Texts())
 				}
@@ -64,7 +64,7 @@ func TestAppInstallOpenMenu(t *testing.T) {
 				t.Fatal(err)
 			}
 			tt.Frame()
-			if choice == "打开" {
+			if choice == "Open" {
 				if !slices.Contains(fs.opened, path) || len(fs.installs) != 0 {
 					t.Fatal("open")
 				}
@@ -72,7 +72,7 @@ func TestAppInstallOpenMenu(t *testing.T) {
 				if len(fs.installs) != 1 || fs.installs[0].path != path || fs.installs[0].unquarantine != (choice == installUnquarantineTitle) {
 					t.Fatal(fs.installs)
 				}
-				if !strings.Contains(a.status, "已复制到 /Applications/Demo.app") || len(fs.opened) != 0 {
+				if !strings.Contains(a.status, "Copied to /Applications/Demo.app") || len(fs.opened) != 0 {
 					t.Fatal(a.status)
 				}
 			}
@@ -139,14 +139,14 @@ func TestAppInstallBackgroundAndFailure(t *testing.T) {
 	a.async = func(f func()) { jobs = append(jobs, f) }
 	a.installApp(path, true)
 	a.installApp(path, false)
-	if len(jobs) != 1 || len(fs.installs) != 0 || !strings.Contains(a.status, "正在复制") {
+	if len(jobs) != 1 || len(fs.installs) != 0 || !strings.Contains(a.status, "Copying ") {
 		t.Fatalf("jobs %d status %s", len(jobs), a.status)
 	}
 	// Moving the cursor doesn't change the captured installation request.
 	a.tab().cursor = 0
-	fs.installErr = errors.New("没有权限写入 /Applications")
+	fs.installErr = errors.New("No permission to write /Applications")
 	jobs[0]()
-	if len(fs.installs) != 1 || fs.installs[0].path != path || a.installing[path] || !strings.Contains(a.status, "没有权限") {
+	if len(fs.installs) != 1 || fs.installs[0].path != path || a.installing[path] || !strings.Contains(a.status, "No permission") {
 		t.Fatal(a.status, fs.installs)
 	}
 	a.installApp(path, false)

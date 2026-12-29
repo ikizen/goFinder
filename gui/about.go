@@ -16,19 +16,19 @@ import (
 
 const repoURL = "https://github.com/aoyamashou/goFinder"
 
-const aboutSummary = "轻量、键盘鼠标都优先的 macOS 文件管理器，把访达和 Yazi 的长处融在了一起：" +
-	"Yazi 式三栏、单键操作、边打字边过滤，用 MyGo 的原生界面写成，纯 Go、不用 WebView。"
+const aboutSummary = "A lightweight macOS file manager that puts keyboard and mouse first, taking the best of Finder and Yazi:" +
+	"Yazi-style three columns, single-key operation, filter as you type — written with MyGo's native UI, pure Go, no WebView."
 
-const aboutDisclaimer = "goFinder 是个人开发的开源软件，与 Apple、访达（Finder）及 Yazi 项目没有任何关系。" +
-	"删除只会把文件移到废纸篓，从不永久删除。"
+const aboutDisclaimer = "goFinder is personal open-source software and is not affiliated with Apple, Finder, or the Yazi project." +
+	"Deleting only ever moves files to the Trash; nothing is permanently deleted."
 
 // aboutLink is a link button: an SF Symbol, or a glyph when sym is "".
 type aboutLink struct{ title, url, sym, glyph string }
 
 var authorLinks = []aboutLink{
-	{"作者网站", "https://ryou.im", "globe", ""},
-	{"X 主页", "https://x.com/corndogjpn2", "", "𝕏"},
-	{"小红书", "https://xhslink.cn/o/2M9LOaUzn01", "", "书"},
+	{"Author's Website", "https://ryou.im", "globe", ""},
+	{"X Profile", "https://x.com/corndogjpn2", "", "𝕏"},
+	{"Xiaohongshu", "https://xhslink.cn/o/2M9LOaUzn01", "", "书"},
 	{"GitHub", "https://github.com/aoyamashou", "person.crop.circle", ""},
 }
 
@@ -36,10 +36,10 @@ var authorLinks = []aboutLink{
 type credit struct{ name, url, author, license, usage string }
 
 var credits = []credit{
-	{"MyGo", "https://github.com/egoist/mygo", "egoist", "MIT", "原生界面框架"},
-	{"Yazi", "https://github.com/sxyazi/yazi", "sxyazi", "MIT", "三栏布局与单键键位的灵感"},
-	{"Nerd Fonts", "https://github.com/ryanoasis/nerd-fonts", "Ryan L McIntyre", "MIT", "文件图标字形"},
-	{"JetBrains Mono", "https://github.com/JetBrains/JetBrainsMono", "JetBrains", "OFL-1.1", "列表字体"},
+	{"MyGo", "https://github.com/egoist/mygo", "egoist", "MIT", "Native UI framework"},
+	{"Yazi", "https://github.com/sxyazi/yazi", "sxyazi", "MIT", "Inspiration for the three-column layout and single-key shortcuts"},
+	{"Nerd Fonts", "https://github.com/ryanoasis/nerd-fonts", "Ryan L McIntyre", "MIT", "File icon glyphs"},
+	{"JetBrains Mono", "https://github.com/JetBrains/JetBrainsMono", "JetBrains", "OFL-1.1", "List font"},
 }
 
 //go:embed author.jpg
@@ -60,15 +60,15 @@ func (a *app) aboutPage(c *ui.Context) {
 	ui.Row(c).Gap(px("space-3")).AlignItems(ui.Center).Children(func() {
 		ui.Column(c).Grow(1).Gap(px("space-1")).Children(func() {
 			ui.Text(c, "goFinder").Bold()
-			uiCaption(c, "版本 "+appVersion(), "muted")
+			uiCaption(c, "Version "+appVersion(), "muted")
 		})
-		a.linkButton(c, aboutLink{"项目仓库", repoURL, "chevron.left.forwardslash.chevron.right", ""})
+		a.linkButton(c, aboutLink{"Project Repository", repoURL, "chevron.left.forwardslash.chevron.right", ""})
 	})
 	ui.Text(c, aboutSummary).FontSize(fontBody)
 
 	ui.Row(c).Gap(px("space-3")).AlignItems(ui.Start).Children(func() {
 		ui.Column(c).Grow(1).Shrink(1).MinWidth(0).Gap(px("space-2")).Children(func() {
-			ui.Text(c, "本应用由Claude Code提携 Corndog 开发。").Bold()
+			ui.Text(c, "Developed by Corndog with Claude Code.").Bold()
 			ui.Text(c, "aka. 狗大V | リョウ | aoyamashou | 性感玉米。").FontSize(fontBody)
 			ui.Row(c).Gap(px("space-2")).Wrap().Children(func() {
 				for _, l := range authorLinks {
@@ -83,11 +83,11 @@ func (a *app) aboutPage(c *ui.Context) {
 	})
 
 	ui.Divider(c)
-	ui.Text(c, "版本信息").Bold()
+	ui.Text(c, "Version Info").Bold()
 	a.aboutInfo(c)
 
 	ui.Divider(c)
-	ui.Text(c, "致谢开源项目").Bold()
+	ui.Text(c, "Open-Source Credits").Bold()
 	for _, cr := range credits {
 		ui.Row(c).Gap(px("space-1.5")).AlignItems(ui.Center).Children(func() {
 			b := ui.ButtonBase(c.Key("credit." + cr.name)).Label(cr.name).Tooltip(cr.url).Cursor(ui.CursorPointer)
@@ -97,18 +97,18 @@ func (a *app) aboutPage(c *ui.Context) {
 			b.Children(func() {
 				ui.Text(c, cr.name).FontSize(fontBody).Underline().SingleLine()
 			})
-			uiCaption(c, strings.Join([]string{"作者 " + cr.author, cr.license + " 协议", cr.usage}, " · "), "muted").
+			uiCaption(c, strings.Join([]string{"by " + cr.author, cr.license + " license", cr.usage}, " · "), "muted").
 				SingleLine().Shrink(1).MinWidth(0)
 		})
 	}
 
 	ui.Divider(c)
-	ui.Text(c, "声明").Bold()
+	ui.Text(c, "Disclaimer").Bold()
 	uiCaption(c, aboutDisclaimer, "muted")
 
 	ui.Divider(c)
-	ui.Checkbox(c.Key("about.debug"), &a.debugOn, "Debug 编号")
-	uiCaption(c, "开启后界面各元素左上角显示固定编号，沟通时说编号即可；只在本次运行有效，编号表见 docs/debug-ids.md", "muted")
+	ui.Checkbox(c.Key("about.debug"), &a.debugOn, "Debug IDs")
+	uiCaption(c, "Shows a fixed ID at each element's top-left so you can refer to it when reporting; valid for this run only. The ID table is in docs/debug-ids.md", "muted")
 }
 
 // aboutInfo is the build's and this Mac's details: build, updates, MyGo,
@@ -125,15 +125,15 @@ func (a *app) aboutInfo(c *ui.Context) {
 		})
 	}
 	if b := buildInfo(); b != "" {
-		row("构建", b)
+		row("Build", b)
 	}
 	if a.updates {
 		ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
-			ui.Text(c, "更新").Width(72).TextColor(tok(c, "muted"))
+			ui.Text(c, "Updates").Width(72).TextColor(tok(c, "muted"))
 			if v := updater.AvailableVersion(); v != "" {
-				ui.Text(c, "有新版本 "+v).TextColor(tok(c, "signal"))
+				ui.Text(c, "New version "+v).TextColor(tok(c, "signal"))
 			}
-			if ui.Button(c.Key("about.update"), "检查更新…").Clicked() {
+			if ui.Button(c.Key("about.update"), "Check for Updates…").Clicked() {
 				updater.CheckForUpdates()
 			}
 		})
@@ -142,12 +142,12 @@ func (a *app) aboutInfo(c *ui.Context) {
 	row("Bundle ID", bundle)
 	if a.dataDir != "" {
 		ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
-			ui.Text(c, "数据目录").Width(72).TextColor(tok(c, "muted"))
-			if ui.Button(c.Key("about.datadir"), a.dataDir).Tooltip("点击复制路径").Clicked() {
+			ui.Text(c, "Data Folder").Width(72).TextColor(tok(c, "muted"))
+			if ui.Button(c.Key("about.datadir"), a.dataDir).Tooltip("Click to copy the path").Clicked() {
 				if a.hasSvc {
 					a.svc.WriteClipboard(a.dataDir)
 				}
-				a.status = "已复制数据目录路径"
+				a.status = "Data folder path copied"
 			}
 		})
 	}
@@ -187,6 +187,6 @@ func (a *app) linkButton(c *ui.Context, l aboutLink) {
 // openLink opens url in the browser and says so.
 func (a *app) openLink(url string) {
 	if err := a.sys.OpenURL(url); err != nil {
-		a.status = "无法打开：" + err.Error()
+		a.status = "Unable to open: " + err.Error()
 	}
 }

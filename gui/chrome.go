@@ -37,7 +37,7 @@ var chromeItems = map[string]bool{"-": true, "@new": true, "@sort": true, agents
 const agentsItem = "@agents"
 
 // noAgentHint is the status bar's word when no agent is enabled.
-const noAgentHint = "没有启用的 Agent，去设置 › Agent 启用"
+const noAgentHint = "No Agents enabled — enable one in Settings › Agents"
 
 // actionSymbols are the SF Symbols of the title bar's buttons.
 var actionSymbols = map[string]string{"agent": "sparkles", "workspace": "square.on.square"}
@@ -58,7 +58,7 @@ func (a *app) keysText(id string) string {
 	for _, k := range a.km.KeysFor(id) {
 		out = append(out, k.String())
 	}
-	return strings.Join(out, "、")
+	return strings.Join(out, ", ")
 }
 
 func (a *app) tip(id, title string) string {
@@ -71,7 +71,7 @@ func (a *app) tip(id, title string) string {
 // toolbarTips say what a title bar button does, in a sentence: the tip
 // is "name · this · first key". Buttons with none fall back to tip.
 var toolbarTips = map[string]string{
-	"agent": "在这里打开默认 Agent", "workspace": "切换、保存、重命名、删除工作区",
+	"agent": "Open the default Agent here", "workspace": "Switch, save, rename, delete workspaces",
 }
 
 // toolbarTip is the tip of a title bar button: "name · what it does · key".
@@ -189,10 +189,10 @@ func (a *app) agentSplit(c *ui.Context, ts *tabState) {
 	act, _ := a.km.Action("agent")
 	def, has := a.defaultAgentItem()
 	name := "Agent"
-	tip := "去设置 › Agent 启用"
+	tip := "Enable Agents in Settings › Agents"
 	if has {
 		name = def.Name
-		tip = a.toolbarTip("agent", "在这里打开 "+def.Name)
+		tip = a.toolbarTip("agent", "Open here: "+def.Name)
 	}
 	ui.Row(c.Key("tb:agentsplit")).Height(toolbarButtonH).Gap(0).AlignItems(ui.Center).
 		Background(tok(c, "surface-200")).Radius(px("radius-control")).Shrink(0).Children(func() {
@@ -231,7 +231,7 @@ func (a *app) agentSplit(c *ui.Context, ts *tabState) {
 		}
 		ui.Row(c).Width(1).Height(px("space-3")).Background(tok(c, "separator")).Shrink(0)
 		right := ui.ButtonBase(c.Key("tb:agent.more")).Width(toolbarButtonW).Height(toolbarButtonH).Radius(px("radius-control")).
-			Label("Agent 菜单").Tooltip("选择其他 Agent")
+			Label("Agent menu").Tooltip("Choose another Agent")
 		seg(right, false)
 		right.Menu(func(m *ui.Menu) { a.agentsMenu(m, func() string { return a.agentDir(ts) }, nil) })
 		right.Center().Children(func() {
@@ -253,7 +253,7 @@ func (a *app) newItems(m *ui.Menu, pi int, dir string) {
 		}
 	}
 	m.Separator()
-	if a.menuItem(m, "newfolder", "新建文件夹").Disabled(ro).Chosen() {
+	if a.menuItem(m, "newfolder", "New Folder").Disabled(ro).Chosen() {
 		a.newIn(pi, dir, dlgNewFolder, "")
 	}
 }
@@ -266,7 +266,7 @@ func (a *app) sortMenu(m *ui.Menu, ts *tabState) {
 		}
 	}
 	m.Separator()
-	if m.Item("降序").Checked(ts.sort.Descending).Chosen() {
+	if m.Item("Descending").Checked(ts.sort.Descending).Chosen() {
 		a.setSort(ts, ts.sort.Column, !ts.sort.Descending)
 	}
 }
@@ -277,7 +277,7 @@ func (a *app) newIn(pi int, dir string, kind int, tpl string) {
 	a.active = pi
 	ts := a.panes[pi].tab()
 	if kind == dlgNewFolder {
-		a.openDialog(dlgNewFolder, ts, "未命名文件夹", "")
+		a.openDialog(dlgNewFolder, ts, "Untitled Folder", "")
 	} else {
 		a.newFileDialog(ts)
 		if tpl != blankTemplate {
@@ -327,7 +327,7 @@ func (a *app) blankMenu(m *ui.Menu, pi int, dir string) {
 		n++
 		switch id {
 		case "@new":
-			m.Submenu("新建文件", func(m *ui.Menu) {
+			m.Submenu("New File", func(m *ui.Menu) {
 				if m.Item(blankTemplate).Disabled(ro).Chosen() {
 					a.newIn(pi, dir, dlgNewFile, blankTemplate)
 				}
@@ -339,7 +339,7 @@ func (a *app) blankMenu(m *ui.Menu, pi int, dir string) {
 			}).Disabled(ro)
 			continue
 		case "@sort":
-			m.Submenu("排序方式", func(m *ui.Menu) { a.sortMenu(m, ts) })
+			m.Submenu("Sort By", func(m *ui.Menu) { a.sortMenu(m, ts) })
 			continue
 		case agentsItem:
 			a.agentsMenu(m, func() string { return dir }, func() { a.active = pi; a.openFolderWith("terminal", dir) })
@@ -395,7 +395,7 @@ func (a *app) openFolderWith(id, dir string) {
 	a.async(func() {
 		if err := a.sys.OpenWith(appName, dir); err != nil {
 			a.post(func() {
-				a.status = fmt.Sprintf("无法用 %s 打开（%s 在设置里选择其他应用）", appName, a.firstKey("settings"))
+				a.status = fmt.Sprintf("Unable to open with %s (press %s to choose another app in Settings)", appName, a.firstKey("settings"))
 			})
 		}
 	})
@@ -438,7 +438,7 @@ func (a *app) agentsMenu(m *ui.Menu, dir func() string, term func()) {
 	}
 	def, hasDef := a.defaultAgentItem()
 	for _, ag := range a.enabledAgents() {
-		title := "在这里打开 " + ag.Name
+		title := "Open here: " + ag.Name
 		var it *ui.MenuItem
 		if hasDef && ag.ID == def.ID {
 			it = a.menuItem(m, "agent", title)
@@ -493,11 +493,11 @@ func (a *app) openAgent(ag agentItem, dir string) {
 		a.post(func() {
 			switch {
 			case err != nil:
-				a.status = "无法打开 Agent：" + err.Error()
+				a.status = "Unable to open the Agent: " + err.Error()
 			case use != term:
-				a.status = fmt.Sprintf("%s 不能运行 .command 脚本，已改用 %s 打开 %s", term, use, name)
+				a.status = fmt.Sprintf("%s can't run .command scripts; opened %s with %s instead", term, name, use)
 			default:
-				a.status = fmt.Sprintf("已在 %s 中运行 %s", use, cmd)
+				a.status = fmt.Sprintf("%s ran %s", use, cmd)
 			}
 		})
 	})
@@ -505,9 +505,9 @@ func (a *app) openAgent(ag agentItem, dir string) {
 
 // layoutButtons are the status bar's view switch: action, symbol, label.
 var layoutButtons = []struct{ id, sym, label string }{
-	{"layout.columns", "rectangle.split.3x1", "三列"},
-	{"layout.dual", "rectangle.split.2x1", "左右"},
-	{"layout.rows", "rectangle.split.1x2", "上下"},
+	{"layout.columns", "rectangle.split.3x1", "Three Columns"},
+	{"layout.dual", "rectangle.split.2x1", "Side-by-Side"},
+	{"layout.rows", "rectangle.split.1x2", "Rows"},
 }
 
 // statusBar is two rows of statusbar-row each, on surface-100 with a
@@ -522,7 +522,7 @@ func (a *app) statusBar(c *ui.Context, t *ui.Theme) {
 		ui.Row(c.Key("sb:top")).Height(px("statusbar-row")).Gap(px("space-3")).Padding(0, px("space-2")).AlignItems(ui.Center).Children(func() {
 			if a.debugOn {
 				// 点一下关闭 Debug；标记本身带 64 号。
-				tag := a.flatButton(c.Key("sb:debug"), "Debug", "点击关闭 Debug 编号", false).TextColor(tok(c, "signal-text")).Shrink(0)
+				tag := a.flatButton(c.Key("sb:debug"), "Debug", "Click to turn off Debug IDs", false).TextColor(tok(c, "signal-text")).Shrink(0)
 				a.dbg(c, tag, "status.debug")
 				if tag.Clicked() {
 					a.debugOn = false
@@ -531,7 +531,7 @@ func (a *app) statusBar(c *ui.Context, t *ui.Theme) {
 			msg := ui.Row(c.Key("sb:msg")).Gap(px("space-1.5")).AlignItems(ui.Center).Grow(1).Shrink(1).MinWidth(0)
 			msg.Children(func() {
 				if ts.t.Filter != "" {
-					uiCaption(c.Key("sb:filter"), "过滤："+ts.t.Filter, "signal-text").SingleLine().Shrink(0)
+					uiCaption(c.Key("sb:filter"), "Filter: "+ts.t.Filter, "signal-text").SingleLine().Shrink(0)
 					if a.status != "" {
 						uiCaption(c.Key("sb:dot2"), "·", "muted").Shrink(0)
 					}
@@ -546,7 +546,7 @@ func (a *app) statusBar(c *ui.Context, t *ui.Theme) {
 				uiCaption(c.Key("sb:text"), a.status, "muted").SingleLine().Shrink(1).MinWidth(0)
 			})
 			a.dbg(c, msg, "status.msg")
-			uiCaption(c.Key("sb:start"), a.startLabel(), "muted").SingleLine().Shrink(1).MinWidth(0).Tooltip(a.tip("go.start", "按此键回到起点"))
+			uiCaption(c.Key("sb:start"), a.startLabel(), "muted").SingleLine().Shrink(1).MinWidth(0).Tooltip(a.tip("go.start", "Press this key to return to the start folder"))
 			a.fontNotice(c)
 			layoutSel := 0
 			for i, l := range layoutButtons {
@@ -558,7 +558,7 @@ func (a *app) statusBar(c *ui.Context, t *ui.Theme) {
 			for i, l := range layoutButtons {
 				labels[i] = l.label
 			}
-			i := segmentedWith(c.Key("sb:layout"), &layoutSel, "视图", func(t ui.Element) { a.dbg(c, t, "status.layout") }, labels...)
+			i := segmentedWith(c.Key("sb:layout"), &layoutSel, "View", func(t ui.Element) { a.dbg(c, t, "status.layout") }, labels...)
 			if i >= 0 {
 				a.run(layoutButtons[i].id)
 			}
@@ -577,7 +577,7 @@ func (a *app) statusBar(c *ui.Context, t *ui.Theme) {
 
 // failWords mark a status sentence that reports a failure or a refusal,
 // not something done: it gets no "done" dot.
-var failWords = []string{"无法", "失败", "不能", "没有", "错误", "只读", "放进它自己", "⚠"}
+var failWords = []string{"unable", "fail", "can't", "no ", "error", "read-only", "into itself", "⚠"}
 
 // statusIsDone tells whether the status sentence reports something done.
 func statusIsDone(s string) bool {
@@ -609,7 +609,7 @@ func chromeWarnings(cfg config, known func(string) bool) []string {
 	}{{"blankMenu", cfg.BlankMenu}} {
 		for _, id := range list.ids {
 			if !known(id) && !chromeItems[id] {
-				warns = append(warns, fmt.Sprintf("config.json %s：未知项 %q，已忽略", list.name, id))
+				warns = append(warns, fmt.Sprintf("config.json %s: unknown item %q, ignored", list.name, id))
 			}
 		}
 	}

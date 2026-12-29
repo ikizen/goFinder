@@ -11,7 +11,7 @@ func (a *app) copyKillFinder() {
 	if a.hasSvc {
 		a.svc.WriteClipboard(killFinderCmd)
 	}
-	a.status = "已复制，粘贴到终端运行"
+	a.status = "Copied — paste it in the terminal to run"
 }
 
 // fullDiskURL is System Settings' Full Disk Access pane.
@@ -20,7 +20,7 @@ const fullDiskURL = "x-apple.systempreferences:com.apple.preference.security?Pri
 func (a *app) openFullDiskSettings() {
 	a.async(func() {
 		if err := a.sys.OpenURL(fullDiskURL); err != nil {
-			a.post(func() { a.status = "无法打开系统设置：" + err.Error() })
+			a.post(func() { a.status = "Unable to open System Settings: " + err.Error() })
 		}
 	})
 }
@@ -31,5 +31,5 @@ func (a *app) copyText(label, text string) {
 	if a.hasSvc {
 		a.svc.WriteClipboard(text)
 	}
-	a.status = fmt.Sprintf("已复制 %s", label)
+	a.status = fmt.Sprintf("Copied %s", label)
 }

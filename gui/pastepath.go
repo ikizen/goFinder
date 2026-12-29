@@ -23,10 +23,10 @@ func (a *app) pastePath(ts *tabState) bool {
 		if len(a.clip) > 0 {
 			return false // not a place: paste the items
 		}
-		a.status = "找不到：" + p
+		a.status = "Not found: " + p
 		return true
 	}
 	a.goTyped(ts, p)
-	a.feedback("前往 " + filepath.Base(p))
+	a.feedback("Go to " + filepath.Base(p))
 	return true
 }

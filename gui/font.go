@@ -118,7 +118,7 @@ func (a *app) downloadFont() {
 			}
 			if err != nil {
 				a.post(func() {
-					f.busy, f.err = false, fmt.Sprintf("%s：%v", name, err)
+					f.busy, f.err = false, fmt.Sprintf("%s: %v", name, err)
 				})
 				return
 			}
@@ -129,7 +129,7 @@ func (a *app) downloadFont() {
 			f.busy = false
 			for _, data := range faces {
 				if err := f.register(data, spec.family); err != nil {
-					f.err = "已下载，但无法载入：" + err.Error()
+					f.err = "Downloaded, but failed to load: " + err.Error()
 					return
 				}
 			}
@@ -138,7 +138,7 @@ func (a *app) downloadFont() {
 			}
 			f.have[spec.key], f.saved, a.nerd = true, true, true
 			a.charW = 0 // measure the new font
-			a.status = "已安装 " + spec.label + " 到 " + dir
+			a.status = "Installed " + spec.label + " to " + dir
 		})
 	})
 }
@@ -158,10 +158,10 @@ func fetchFont(client *http.Client, url string) ([]byte, error) {
 		return nil, err
 	}
 	if len(data) > fontMaxSize {
-		return nil, fmt.Errorf("文件过大")
+		return nil, fmt.Errorf("File too large")
 	}
 	if !isFont(data) {
-		return nil, fmt.Errorf("下载的不是字体文件")
+		return nil, fmt.Errorf("The download is not a font file")
 	}
 	return data, nil
 }
@@ -194,16 +194,16 @@ func (a *app) fontNotice(c *ui.Context) {
 	ui.Row(c.Key("fontnotice")).Gap(6).AlignItems(ui.Center).Children(func() {
 		switch {
 		case f.busy:
-			ui.Text(c, fmt.Sprintf("正在下载 %s %d/%d…", spec.label, f.done, len(spec.files))).FontSize(12).TextColor(t.TextMuted).SingleLine()
+			ui.Text(c, fmt.Sprintf("Downloading %s %d/%d…", spec.label, f.done, len(spec.files))).FontSize(12).TextColor(t.TextMuted).SingleLine()
 		case f.err != "":
-			ui.Text(c, "字体下载失败："+f.err).FontSize(12).TextColor(t.Danger).SingleLine().Shrink(1)
-			if a.flatButton(c.Key("font.retry"), "重试", "再次下载字体", false).Clicked() {
+			ui.Text(c, "Font download failed: "+f.err).FontSize(12).TextColor(t.Danger).SingleLine().Shrink(1)
+			if a.flatButton(c.Key("font.retry"), "Retry", "Download the fonts again", false).Clicked() {
 				a.downloadFont()
 			}
 		default:
-			ui.Text(c, "未安装 "+spec.label).FontSize(12).TextColor(t.TextMuted).SingleLine()
+			ui.Text(c, "Not installed: "+spec.label).FontSize(12).TextColor(t.TextMuted).SingleLine()
 			ui.Text(c, "·").FontSize(12).TextColor(t.TextMuted)
-			if a.flatButton(c.Key("font.dl"), "下载", fontTip(spec), false).TextColor(t.Accent).Clicked() {
+			if a.flatButton(c.Key("font.dl"), "Download", fontTip(spec), false).TextColor(t.Accent).Clicked() {
 				a.downloadFont()
 			}
 		}
@@ -211,7 +211,7 @@ func (a *app) fontNotice(c *ui.Context) {
 }
 
 func fontTip(s fontSpec) string {
-	return "从 GitHub 下载 " + strings.Join(s.files, " 和 ") + "（各约 3 MB）到 ~/Library/Fonts"
+	return "Download " + strings.Join(s.files, " and ") + " (~3 MB each) to ~/Library/Fonts from GitHub"
 }
 
 // fontSettings is the settings' row of the lists' font.
@@ -219,7 +219,7 @@ func (a *app) fontSettings(c *ui.Context) {
 	t := c.Theme()
 	f := &a.font
 	spec := a.listSpec()
-	ui.Text(c, "列表字体").Bold()
+	ui.Text(c, "List font").Bold()
 	ui.Row(c).Gap(px("space-2")).AlignItems(ui.Center).Children(func() {
 		sel := 0
 		labels := make([]string, len(fontSpecs))
@@ -229,7 +229,7 @@ func (a *app) fontSettings(c *ui.Context) {
 				sel = i
 			}
 		}
-		if i := segmented(c.Key("set.listfont"), &sel, "列表字体", labels...); i >= 0 {
+		if i := segmented(c.Key("set.listfont"), &sel, "List font", labels...); i >= 0 {
 			a.cfg.ListFont = fontSpecs[i].key
 			if i == 0 {
 				a.cfg.ListFont = ""
@@ -242,20 +242,20 @@ func (a *app) fontSettings(c *ui.Context) {
 		state := spec.family + " · 13pt"
 		switch {
 		case !f.checked:
-			state += "（正在检查…）"
+			state += " (checking…)"
 		case f.busy:
-			state += fmt.Sprintf("（正在下载 %d/%d…）", f.done, len(spec.files))
+			state += fmt.Sprintf(" (downloading %d/%d…)", f.done, len(spec.files))
 		case f.have[spec.key]:
-			state += "（已安装）"
+			state += " (installed)"
 		default:
-			state += "（未安装，暂用备用字体）"
+			state += " (not installed; using a fallback font)"
 		}
 		ui.Text(c, state).FontSize(12).Grow(1)
-		if ui.Button(c.Key("font.get"), "下载字体").Tooltip(fontTip(spec)).Disabled(!f.checked || f.busy || f.have[spec.key]).Clicked() {
+		if ui.Button(c.Key("font.get"), "Download Fonts").Tooltip(fontTip(spec)).Disabled(!f.checked || f.busy || f.have[spec.key]).Clicked() {
 			a.downloadFont()
 		}
 	})
 	if f.err != "" {
-		ui.Text(c, "下载失败："+f.err).FontSize(11).TextColor(t.Danger)
+		ui.Text(c, "Download failed: "+f.err).FontSize(11).TextColor(t.Danger)
 	}
 }

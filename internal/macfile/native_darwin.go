@@ -46,13 +46,13 @@ func load() error {
 // A failure preserves src. Cross-volume restores are deliberately refused.
 func Restore(src, dst string) error {
 	if strings.ContainsRune(src, 0) || strings.ContainsRune(dst, 0) {
-		return errors.New("路径含空字符")
+		return errors.New("The path contains a NUL character")
 	}
 	if err := load(); err != nil {
 		return err
 	}
 	if native.rename(src, dst, 0x4) != 0 {
-		return fmt.Errorf("无法恢复到 %s：目标已存在、目录不可用或不在同一卷", dst)
+		return fmt.Errorf("Unable to restore to %s: the target exists, its folder is unavailable, or it is on another volume", dst)
 	}
 	return nil
 }
@@ -61,7 +61,7 @@ func Restore(src, dst string) error {
 // or Finder automation. The autorelease pool stays on its owning OS thread.
 func Trash(path string) (string, error) {
 	if !strings.HasPrefix(path, "/") || strings.ContainsRune(path, 0) {
-		return "", errors.New("废纸篓需要绝对路径")
+		return "", errors.New("The Trash needs an absolute path")
 	}
 	if err := load(); err != nil {
 		return "", err
@@ -80,7 +80,7 @@ func Trash(path string) (string, error) {
 		if failure != 0 {
 			return "", errors.New(objc.Send[string](send(failure, "localizedDescription"), objc.RegisterName("UTF8String")))
 		}
-		return "", errors.New("无法移到废纸篓")
+		return "", errors.New("Unable to move to the Trash")
 	}
 	if result == 0 {
 		return "", nil

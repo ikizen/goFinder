@@ -8,7 +8,6 @@ import (
 	"path/filepath"
 
 	"github.com/egoist/mygo"
-	"github.com/egoist/mygo/plugins/updater/native"
 	"github.com/egoist/mygo/ui"
 
 	"gofinder/internal/favorites"
@@ -18,9 +17,9 @@ import (
 
 // Main runs goFinder: the root package main only calls it.
 func Main() {
-	// Updates from the GitHub releases (mygo.json updates): a check 10s
-	// after launch, then daily; development builds never check.
-	mygo.Use(native.Plugin)
+	// The English fork disables upstream automatic updates entirely: no
+	// updater plugin, no mygo.json updates block, so aoyamashou/goFinder
+	// releases can never overwrite this build.
 	home, err := os.UserHomeDir()
 	if err != nil {
 		home = "/"
@@ -44,7 +43,6 @@ func Main() {
 		a.panes[1] = &paneState{ts: newTabState(d, cfg.ShowHidden)} // its own 启动时从这里开始
 	}
 	a.sb.home = home // the sidebar follows Finder's
-	a.updates = true // native.Plugin is used
 	a.kmFile, a.kmPath = kmFile, keymapPath(dataDir)
 	a.setWarnings(warns)
 	if dir, err := mygo.App.Path(mygo.PathUserData); err == nil {

@@ -35,9 +35,9 @@ func TestFolderInitSettings(t *testing.T) {
 	if old.NewFolderGit || old.NewFolderAgentFiles || old.NewFolderSkills {
 		t.Fatal("old config enabled options")
 	}
-	for _, close := range []string{"取消", "Escape", "保存"} {
+	for _, close := range []string{"Cancel", "Escape", "Save"} {
 		folderSettings(t, a, tt)
-		for _, label := range []string{"初始化 Git 仓库", "创建 Agent 说明文件", "创建项目级 skills 目录"} {
+		for _, label := range []string{"Initialize a Git repository", "Create Agent instruction files", "Create a project-level skills directory"} {
 			if err := tt.Click(label); err != nil {
 				t.Fatal(err)
 			}
@@ -63,7 +63,7 @@ func TestFolderInitSettings(t *testing.T) {
 		if a.dlgOpen {
 			t.Fatal("dialog remained open")
 		}
-		want := close == "保存"
+		want := close == "Save"
 		cfg := loadConfig(a.dataDir)
 		if a.cfg.NewFolderGit != want || a.cfg.NewFolderAgentFiles != want || a.cfg.NewFolderSkills != want || cfg.NewFolderGit != want || cfg.NewFolderAgentFiles != want || cfg.NewFolderSkills != want {
 			t.Fatalf("%s: %+v", close, cfg)
@@ -76,7 +76,7 @@ func TestFolderInitSettings(t *testing.T) {
 	a.dataDir = blocker
 	var jobs []func()
 	a.async = func(f func()) { jobs = append(jobs, f) }
-	if err := tt.Click("保存"); err != nil {
+	if err := tt.Click("Save"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
@@ -85,7 +85,7 @@ func TestFolderInitSettings(t *testing.T) {
 		jobs = jobs[1:]
 		f()
 	}
-	if !strings.Contains(a.status, "无法保存 config.json") {
+	if !strings.Contains(a.status, "Unable to save config.json") {
 		t.Fatal(a.status)
 	}
 }
@@ -103,7 +103,7 @@ func TestFolderSkillsDefaultAgent(t *testing.T) {
 	} {
 		a.cfg.DefaultAgent = tc.id
 		folderSettings(t, a, tt)
-		want := "按默认 Agent（" + tc.name + "）创建 " + tc.path
+		want := "Create " + tc.path + " with the default Agent (" + tc.name + ")"
 		if !tt.HasText(want) {
 			t.Fatalf("missing %q", want)
 		}
@@ -119,7 +119,7 @@ func TestFolderSkillsDefaultAgent(t *testing.T) {
 		t.Fatal("did not use first enabled agent")
 	}
 	a.ag.found = nil
-	if a.folderSkillsCaption() != "创建 .agents/skills/" {
+	if a.folderSkillsCaption() != "Create .agents/skills/" {
 		t.Fatal(a.folderSkillsCaption())
 	}
 }
@@ -257,7 +257,7 @@ func TestFolderInitAsyncSnapshot(t *testing.T) {
 	if _, err := os.Stat(filepath.Join(path, ".agents")); !os.IsNotExist(err) {
 		t.Fatal("used changed default Agent")
 	}
-	if !strings.Contains(a.status, "初始化部分完成") || !strings.Contains(a.status, "test unavailable") {
+	if !strings.Contains(a.status, "Initialization partially complete") || !strings.Contains(a.status, "test unavailable") {
 		t.Fatal(a.status)
 	}
 	for range 3 {
@@ -285,9 +285,9 @@ func TestFolderInitStatus(t *testing.T) {
 		r    []projectinit.Result
 		want string
 	}{
-		{[]projectinit.Result{{Name: "Git"}}, "初始化完成"},
-		{[]projectinit.Result{{Name: "Git", Err: errors.New("missing")}}, "初始化未完成"},
-		{[]projectinit.Result{{Name: "AGENTS.md", Skipped: true}}, "已存在，已跳过"},
+		{[]projectinit.Result{{Name: "Git"}}, "Initialization complete"},
+		{[]projectinit.Result{{Name: "Git", Err: errors.New("missing")}}, "Initialization incomplete"},
+		{[]projectinit.Result{{Name: "AGENTS.md", Skipped: true}}, " already exists, skipped"},
 	} {
 		if got := folderInitStatus("/tmp/project", tc.r); !strings.Contains(got, tc.want) {
 			t.Fatal(got)
@@ -334,7 +334,7 @@ func TestFolderInitShots(t *testing.T) {
 		a.ag.found = []agents.Found{{Entry: e}}
 		a.cfg.DefaultAgent = "claude"
 		folderSettings(t, a, tt)
-		for _, label := range []string{"初始化 Git 仓库", "创建 Agent 说明文件", "创建项目级 skills 目录"} {
+		for _, label := range []string{"Initialize a Git repository", "Create Agent instruction files", "Create a project-level skills directory"} {
 			if err := tt.Click(label); err != nil {
 				t.Fatal(err)
 			}
@@ -357,12 +357,12 @@ func TestFolderInitMenuEntries(t *testing.T) {
 	if _, err := os.Stat(filepath.Join(root, "menu-project", "AGENTS.md")); err != nil {
 		t.Fatal(err)
 	}
-	r, ok := tt.Find("文件")
+	r, ok := tt.Find("File")
 	if !ok {
 		t.Fatal("no current list")
 	}
 	tt.RightClickAt(r.X+r.W/2, r.Y+r.H-8)
-	if err := tt.ChooseMenuItem("新建文件夹"); err != nil {
+	if err := tt.ChooseMenuItem("New Folder"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
@@ -430,7 +430,7 @@ func TestFolderDialogRemember(t *testing.T) {
 	if a.dlgText != "记住选择" {
 		t.Fatalf("name not focused: %q", a.dlgText)
 	}
-	for _, label := range []string{"创建 Agent 说明文件", "创建项目级 skills 目录"} {
+	for _, label := range []string{"Create Agent instruction files", "Create a project-level skills directory"} {
 		if err := tt.Click(label); err != nil {
 			t.Fatal(err)
 		}
@@ -440,7 +440,7 @@ func TestFolderDialogRemember(t *testing.T) {
 		t.Fatal("draft applied before confirmation")
 	}
 	// Return from the name field exercises the same submission as the button.
-	if err := tt.Click("名称"); err != nil {
+	if err := tt.Click("Name"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Key(0, ui.KeyEnter)
@@ -482,14 +482,14 @@ func TestFolderDialogRemember(t *testing.T) {
 	}
 	a.run("newfolder")
 	tt.Frame()
-	for _, label := range []string{"创建 Agent 说明文件", "创建项目级 skills 目录"} {
+	for _, label := range []string{"Create Agent instruction files", "Create a project-level skills directory"} {
 		if err := tt.Click(label); err != nil {
 			t.Fatal(err)
 		}
 		tt.Frame()
 	}
 	a.dlgText = "no-init"
-	if err := tt.Click("确定"); err != nil {
+	if err := tt.Click("OK"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
@@ -504,24 +504,24 @@ func TestFolderDialogRemember(t *testing.T) {
 }
 
 func TestFolderDialogCancelAndFailure(t *testing.T) {
-	for _, close := range []string{"取消", "Escape", "关闭", "空名称", "创建失败"} {
+	for _, close := range []string{"Cancel", "Escape", "Close", "空名称", "创建失败"} {
 		t.Run(close, func(t *testing.T) {
 			a, tt, _, _ := setup(t)
 			a.dataDir = t.TempDir()
 			a.run("newfolder")
 			tt.Frame()
-			if err := tt.Click("创建 Agent 说明文件"); err != nil {
+			if err := tt.Click("Create Agent instruction files"); err != nil {
 				t.Fatal(err)
 			}
 			tt.Frame()
 			switch close {
-			case "取消":
-				if err := tt.Click("取消"); err != nil {
+			case "Cancel":
+				if err := tt.Click("Cancel"); err != nil {
 					t.Fatal(err)
 				}
 			case "Escape":
 				tt.Key(0, ui.KeyEscape)
-			case "关闭":
+			case "Close":
 				a.dlgOpen = false
 			case "空名称":
 				a.dlgText = " "
@@ -563,9 +563,9 @@ func TestFolderDialogSaveFailure(t *testing.T) {
 			if st, err := os.Stat(filepath.Join(root, "save-failure")); err != nil || !st.IsDir() {
 				t.Fatal(err)
 			}
-			want := "无法保存 config.json"
+			want := "Unable to save config.json"
 			if enabled {
-				want = "本次选择未能保存"
+				want = "this choice could not be saved"
 			}
 			if !strings.Contains(a.status, want) {
 				t.Fatal(a.status)

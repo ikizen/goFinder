@@ -53,7 +53,7 @@ func TestYaziKeys(t *testing.T) {
 	}
 	press(0, ui.KeyPeriod)
 	press(0, ui.KeyComma)
-	if !a.popOpen || a.pop != "sort" || !tt.HasText("修改日期") {
+	if !a.popOpen || a.pop != "sort" || !tt.HasText("Date Modified") {
 		t.Fatalf(",: pop %v %q", a.popOpen, a.pop)
 	}
 	tt.Key(0, ui.KeyEscape)
@@ -127,7 +127,7 @@ func TestDoubleTapKeys(t *testing.T) {
 	}
 	tt.Key(0, ui.KeyEnter)
 	tt.Frame()
-	if _, err := os.Stat(filepath.Join(root, "未命名.txt")); err != nil {
+	if _, err := os.Stat(filepath.Join(root, "Untitled.txt")); err != nil {
 		t.Fatalf("new file: %v", err)
 	}
 
@@ -162,7 +162,7 @@ func TestDoubleTapKeys(t *testing.T) {
 	tt.Key(0, ui.KeyC)
 	tt.Key(0, ui.KeyC)
 	tt.Frame()
-	if a.status != "已复制路径" || a.clip != nil {
+	if a.status != "Path copied" || a.clip != nil {
 		t.Fatalf("c c: status %q clip %v", a.status, a.clip)
 	}
 }
@@ -257,7 +257,7 @@ func TestFilter(t *testing.T) {
 	a, tt, _, _ := setup(t)
 	ts := a.tab()
 	press9(tt, 0, ui.KeyF)
-	if !a.filterOn || !tt.HasText("过滤") {
+	if !a.filterOn || !tt.HasText("Filter") {
 		t.Fatalf("f: filterOn %v", a.filterOn)
 	}
 	tt.Type("rep")
@@ -268,7 +268,7 @@ func TestFilter(t *testing.T) {
 	if cursorName(a) != "report-1.txt" {
 		t.Fatalf("cursor %q", cursorName(a))
 	}
-	if !tt.HasText("过滤「rep」：2 项") || !tt.HasText("保留") || !tt.HasText("Esc") {
+	if !tt.HasText("Filter “rep”: 2 items") || !tt.HasText("Keep") || !tt.HasText("Esc") {
 		t.Fatalf("hints: %q", tt.Texts())
 	}
 	// Keys type letters while the box has the keyboard.
@@ -289,7 +289,7 @@ func TestFilter(t *testing.T) {
 	if a.filterOn || ts.t.Filter != "rep" || len(listNames(a)) != 2 {
 		t.Fatalf("↩: on %v filter %q", a.filterOn, ts.t.Filter)
 	}
-	if !tt.HasText("过滤：rep") {
+	if !tt.HasText("Filter: rep") {
 		t.Fatalf("status bar: %q", tt.Texts())
 	}
 	tt.Key(0, ui.KeyDown)
@@ -303,7 +303,7 @@ func TestFilter(t *testing.T) {
 	if ts.t.Filter != "" || len(listNames(a)) != 5 || cursorName(a) != "report-2.txt" {
 		t.Fatalf("Esc in list: %q %v cursor %q", ts.t.Filter, listNames(a), cursorName(a))
 	}
-	if tt.HasText("过滤：rep") {
+	if tt.HasText("Filter: rep") {
 		t.Fatal("status still says 过滤")
 	}
 }
@@ -395,8 +395,8 @@ func TestFilterCursorAndNavigation(t *testing.T) {
 func TestDefaultHintsOrder(t *testing.T) {
 	_, tt, _, _ := setup(t)
 	lines := [][]string{
-		{"导航时：", "移动", "上级", "切换窗格", "回到起点", "隐藏文件", "快速查看", "过滤", "终端", "编辑器", "工作区", "速查表"},
-		{"选中后：", "复制路径", "复制", "剪切", "粘贴", "暂存", "新文件夹", "新文件", "重命名", "删除", "收藏"},
+		{"While navigating: ", "Move", "Parent", "Switch Pane", "Back to Start", "Hidden", "Quick Look", "Filter", "Terminal", "Editor", "Workspace", "Cheat Sheet"},
+		{"With selection: ", "Copy Path", "Copy", "Cut", "Paste", "Shelf", "New Folder", "New File", "Rename", "Delete", "Favorite"},
 	}
 	var ys []float64
 	for _, want := range lines {
@@ -433,7 +433,7 @@ func TestDefaultHintsOrder(t *testing.T) {
 func TestStatusBarNoCounts(t *testing.T) {
 	a, tt, _, _ := setup(t)
 	for _, s := range tt.Texts() {
-		if strings.HasSuffix(s, " 项") || strings.HasPrefix(s, "已选") {
+		if strings.HasSuffix(s, " items") || strings.HasSuffix(s, " selected") {
 			t.Fatalf("count in the status bar: %q", s)
 		}
 	}
@@ -441,7 +441,7 @@ func TestStatusBarNoCounts(t *testing.T) {
 	a.tab().sel.Add(a.tab().t.Entries()[3].Path)
 	tt.Frame()
 	for _, s := range tt.Texts() {
-		if strings.HasPrefix(s, "已选") {
+		if strings.HasSuffix(s, " selected") {
 			t.Fatalf("selection count: %q", s)
 		}
 	}
@@ -453,14 +453,14 @@ func TestContextMenuCopyPath(t *testing.T) {
 	if err := tt.RightClick("notes.md"); err != nil {
 		t.Fatal(err)
 	}
-	if m := tt.Menu(); slices.Contains(m, "在 Finder 中显示") || !slices.Contains(m, "复制路径") {
+	if m := tt.Menu(); slices.Contains(m, "Reveal in Finder") || !slices.Contains(m, "Copy Path") {
 		t.Fatalf("row menu %q", m)
 	}
-	if err := tt.ChooseMenuItem("复制路径"); err != nil {
+	if err := tt.ChooseMenuItem("Copy Path"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
-	if a.copied != filepath.Join(root, "notes.md") || a.status != "已复制路径" {
+	if a.copied != filepath.Join(root, "notes.md") || a.status != "Path copied" {
 		t.Fatalf("single: %q status %q", a.copied, a.status)
 	}
 	// In a selection: every chosen path, a line each.
@@ -472,7 +472,7 @@ func TestContextMenuCopyPath(t *testing.T) {
 	if err := tt.RightClick("notes.md"); err != nil {
 		t.Fatal(err)
 	}
-	if err := tt.ChooseMenuItem("复制路径"); err != nil {
+	if err := tt.ChooseMenuItem("Copy Path"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
@@ -484,12 +484,12 @@ func TestContextMenuCopyPath(t *testing.T) {
 	// Blank space: the column's folder.
 	ts.sel.Clear()
 	tt.Frame()
-	r, _ := tt.Find("文件")
+	r, _ := tt.Find("File")
 	tt.RightClickAt(r.X+r.W/2, r.Y+r.H-8)
-	if m := tt.Menu(); slices.Contains(m, "在 Finder 中显示") || !slices.Contains(m, "复制路径") {
+	if m := tt.Menu(); slices.Contains(m, "Reveal in Finder") || !slices.Contains(m, "Copy Path") {
 		t.Fatalf("blank menu %q", m)
 	}
-	if err := tt.ChooseMenuItem("复制路径"); err != nil {
+	if err := tt.ChooseMenuItem("Copy Path"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
@@ -545,12 +545,12 @@ func TestKeymapConflictsShown(t *testing.T) {
 	if id, _ := a.km.Lookup(keymap.MustParse("Cmd+Alt+N")); id != "copy" { // copy comes first
 		t.Fatalf("⌘⌥N → %q", id)
 	}
-	if !strings.Contains(a.status, "4 处") || !hasPart(tt, "按 ? 查看") {
+	if !strings.Contains(a.status, "4 shortcuts") || !hasPart(tt, "press ? to see them") {
 		t.Fatalf("status %q, warnings %q", a.status, a.warns)
 	}
 	tt.Key(ui.Shift, ui.KeySlash)
 	tt.Frame()
-	for _, s := range []string{"原属于「刷新」，已改给「用 Typora 打开」", "后者已忽略", `未知动作 "ghost"`, `contextMenu：未知动作 "nope.menu"`} {
+	for _, s := range []string{"was bound to “Refresh”; it now belongs to “用 Typora 打开”", "the latter was ignored", "Unknown action \"ghost\"", "contextMenu: unknown action \"nope.menu\""} {
 		if !hasPart(tt, s) {
 			t.Errorf("sheet does not say %q: %q", s, a.warns)
 		}
@@ -562,7 +562,7 @@ func TestKeymapConflictsShown(t *testing.T) {
 	if err := tt.RightClick("notes.md"); err != nil {
 		t.Fatal(err)
 	}
-	if m := tt.Menu(); !slices.Contains(m, "复制") || slices.ContainsFunc(m, func(s string) bool { return strings.Contains(s, "nope") }) {
+	if m := tt.Menu(); !slices.Contains(m, "Copy") || slices.ContainsFunc(m, func(s string) bool { return strings.Contains(s, "nope") }) {
 		t.Fatalf("menu %q", m)
 	}
 	tt.CloseMenu()
@@ -575,10 +575,10 @@ func TestRecordKey(t *testing.T) {
 	a, tt, _, _ := setupWith(t, testConfig(), "")
 	tt.Key(ui.Shift, ui.KeySlash)
 	tt.Frame()
-	if tt.HasText("改键") {
+	if tt.HasText("Change Key") {
 		t.Fatal("the cheat sheet records keys")
 	}
-	if err := tt.Click("在设置中修改"); err != nil {
+	if err := tt.Click("Edit in Settings"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
@@ -586,27 +586,27 @@ func TestRecordKey(t *testing.T) {
 		t.Fatalf("to settings: help %v dlg %v/%d page %d", a.helpOpen, a.dlgOpen, a.dlg, a.setPage)
 	}
 	tt.Frame()
-	tt.Type("刷新")
+	tt.Type("Refresh")
 	tt.Frame()
-	if a.helpQuery != "刷新" {
-		t.Fatalf("search on the 快捷键 page: %q", a.helpQuery)
+	if a.helpQuery != "Refresh" {
+		t.Fatalf("search on the Shortcuts page: %q", a.helpQuery)
 	}
-	if err := tt.Click("改键"); err != nil {
+	if err := tt.Click("Change Key"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
-	if a.recording != "refresh" || !tt.HasText("请按下新的按键…") {
+	if a.recording != "refresh" || !tt.HasText("Press the new key…") {
 		t.Fatalf("recording %q", a.recording)
 	}
 	tt.TypeKey(0, ui.KeyK, "k") // a single key is fine, and types nothing
 	tt.Frame()
-	if a.recording != "" || a.helpQuery != "刷新" {
+	if a.recording != "" || a.helpQuery != "Refresh" {
 		t.Fatalf("plain k: recording %q query %q", a.recording, a.helpQuery)
 	}
 	if m, _ := keymap.ReadOverrides(a.kmPath); !slices.Equal(m["refresh"], []string{"k"}) {
 		t.Fatalf("keymap.json after k: %v", m)
 	}
-	if err := tt.Click("改键"); err != nil {
+	if err := tt.Click("Change Key"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
@@ -623,11 +623,11 @@ func TestRecordKey(t *testing.T) {
 		t.Fatalf("keymap.json %v %v", m, err)
 	}
 	// Back to the defaults: ⌘R; addr keeps g alone until reset.
-	if err := tt.Click("改键"); err != nil {
+	if err := tt.Click("Change Key"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
-	if err := tt.Click("默认"); err != nil {
+	if err := tt.Click("Default"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
@@ -656,16 +656,16 @@ func TestCustomCommand(t *testing.T) {
 	if len(fs.shells) != 1 || fs.shells[0] != [2]string{root, want} {
 		t.Fatalf("ran %q, want %q", fs.shells, want)
 	}
-	if !strings.Contains(a.status, "已运行「用 Typora 打开」") {
+	if !strings.Contains(a.status, "Ran “用 Typora 打开”") {
 		t.Fatalf("status %q", a.status)
 	}
 	fs.shellErr = errors.New("exit status 1")
 	a.run("cmd.typora")
 	tt.Frame()
-	if len(fs.shells) != 2 || !strings.Contains(a.status, "失败") || !strings.Contains(a.status, "boom") {
+	if len(fs.shells) != 2 || !strings.Contains(a.status, "fail") || !strings.Contains(a.status, "boom") {
 		t.Fatalf("failure: %d runs, status %q", len(fs.shells), a.status)
 	}
-	if rows := a.km.Sheet("Typora"); len(rows) != 1 || rows[0].Keys != "⌥⌘Y" || rows[0].Group != "自定义命令" {
+	if rows := a.km.Sheet("Typora"); len(rows) != 1 || rows[0].Keys != "⌥⌘Y" || rows[0].Group != "Custom Commands" {
 		t.Fatalf("sheet %+v", rows)
 	}
 	tt.HoldModifiers(ui.Cmd | ui.Alt)
@@ -674,7 +674,7 @@ func TestCustomCommand(t *testing.T) {
 		t.Fatalf("hints: %q", tt.Texts())
 	}
 	tt.HoldModifiers(0)
-	if err := tt.Click("上下"); err != nil {
+	if err := tt.Click("Rows"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
@@ -725,24 +725,24 @@ func TestDefaultFileViewer(t *testing.T) {
 	a, tt, fs, _ := setupWith(t, testConfig(), "")
 	tt.Key(ui.Cmd, ui.KeyComma)
 	tt.Frame()
-	if !tt.HasText("当前：Finder") {
+	if !tt.HasText("Current: Finder") {
 		t.Fatalf("settings: %q", tt.Texts())
 	}
-	if err := tt.Click("设为默认"); err != nil {
+	if err := tt.Click("Set as Default"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
-	if !slices.Equal(fs.viewerSets, []string{"io.github.aoyamashou.gofinder"}) || !strings.Contains(a.status, "注销") {
+	if !slices.Equal(fs.viewerSets, []string{"io.github.ikizen.gofinder.english"}) || !strings.Contains(a.status, "logout") {
 		t.Fatalf("sets %q status %q", fs.viewerSets, a.status)
 	}
-	if !hasPart(tt, "当前：goFinder") {
+	if !hasPart(tt, "Current: goFinder") {
 		t.Fatalf("settings after: %q", tt.Texts())
 	}
-	if err := tt.Click("恢复 Finder"); err != nil {
+	if err := tt.Click("Restore Finder"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
-	if !slices.Equal(fs.viewerSets, []string{"io.github.aoyamashou.gofinder", ""}) || !tt.HasText("当前：Finder") {
+	if !slices.Equal(fs.viewerSets, []string{"io.github.ikizen.gofinder.english", ""}) || !tt.HasText("Current: Finder") {
 		t.Fatalf("sets %q", fs.viewerSets)
 	}
 }
@@ -832,7 +832,7 @@ func TestTrashConfirmation(t *testing.T) {
 	// Esc cancels: nothing moves.
 	tt.TypeKey(0, ui.KeyD, "d")
 	tt.Frame()
-	if !a.dlgOpen || a.dlg != dlgTrash || !tt.HasText("将 1 个项目移到废纸篓？") || !tt.HasText("notes.md") || !tt.HasText("不再提醒") {
+	if !a.dlgOpen || a.dlg != dlgTrash || !tt.HasText("Move 1 items to the Trash?") || !tt.HasText("notes.md") || !tt.HasText("Don't ask again") {
 		t.Fatalf("d: dialog %v kind %d %q", a.dlgOpen, a.dlg, tt.Texts())
 	}
 	tt.Key(0, ui.KeyEscape)
@@ -867,7 +867,7 @@ func TestTrashConfirmation(t *testing.T) {
 	tt.Key(ui.Cmd, ui.KeyBackspace)
 	tt.Frame()
 	n := a.tab().sel.Len()
-	if !tt.HasText(fmt.Sprintf("将 %d 个项目移到废纸篓？", n)) || !tt.HasText(fmt.Sprintf("…还有 %d 项", n-5)) {
+	if !tt.HasText(fmt.Sprintf("Move %d items to the Trash?", n)) || !tt.HasText(fmt.Sprintf("…and %d more", n-5)) {
 		t.Fatalf("⌘⌫ on %d: %q", n, tt.Texts())
 	}
 	tt.Key(0, ui.KeyEscape)
@@ -878,14 +878,14 @@ func TestTrashConfirmation(t *testing.T) {
 	toName("report-1.txt")
 	tt.TypeKey(0, ui.KeyD, "d")
 	tt.Frame()
-	if err := tt.Click("不再提醒"); err != nil {
+	if err := tt.Click("Don't ask again"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
 	tt.Key(0, ui.KeyEnter)
 	tt.Frame()
 	if a.cfg.ConfirmTrash || len(fs.trashed) != 2 {
-		t.Fatalf("不再提醒: confirm %v trashed %v", a.cfg.ConfirmTrash, fs.trashed)
+		t.Fatalf("Don't ask again: confirm %v trashed %v", a.cfg.ConfirmTrash, fs.trashed)
 	}
 	if cfg := loadConfig(a.dataDir); cfg.ConfirmTrash {
 		t.Fatal("config.json still says confirmTrash")
@@ -894,17 +894,17 @@ func TestTrashConfirmation(t *testing.T) {
 	tt.TypeKey(0, ui.KeyD, "d")
 	tt.Frame()
 	if a.dlgOpen || len(fs.trashed) != 3 || filepath.Base(fs.trashed[2]) != "report-2.txt" {
-		t.Fatalf("d after 不再提醒: dialog %v trashed %v", a.dlgOpen, fs.trashed)
+		t.Fatalf("d after Don't ask again: dialog %v trashed %v", a.dlgOpen, fs.trashed)
 	}
 
 	// The settings' 通用 page turns it back on.
 	a.run("settings")
 	tt.Frame()
-	if err := tt.Click("移到废纸篓前确认（d、⌘⌫）"); err != nil {
+	if err := tt.Click("Confirm before moving to the Trash (d, ⌘⌫)"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
-	if err := tt.Click("保存"); err != nil {
+	if err := tt.Click("Save"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
@@ -928,11 +928,11 @@ func TestConfirmTrashDefault(t *testing.T) {
 func TestTwoRowStatusBar(t *testing.T) {
 	a, tt, _, _ := setup(t)
 	a.setLayout(layoutColumns)
-	a.status = "已复制 3 项"
+	a.status = "Copied 3 items"
 	tt.Frame()
-	top, ok1 := tt.Find("已复制 3 项")
-	view, ok2 := tt.Find("左右")
-	hint, ok3 := tt.Find("重命名")
+	top, ok1 := tt.Find("Copied 3 items")
+	view, ok2 := tt.Find("Side-by-Side")
+	hint, ok3 := tt.Find("Rename")
 	if !ok1 || !ok2 || !ok3 {
 		t.Fatalf("status bar: %v %v %v %q", ok1, ok2, ok3, tt.Texts())
 	}
@@ -945,10 +945,10 @@ func TestTwoRowStatusBar(t *testing.T) {
 	if !tt.HasText("↩") {
 		t.Fatalf("no ↩ cap: %q", tt.Texts())
 	}
-	// The status bar's eye is gone: "隐藏文件" is the hint alone.
+	// The status bar's eye is gone: "隐藏File" is the hint alone.
 	n := 0
 	for _, s := range tt.Texts() {
-		if s == "隐藏文件" {
+		if s == "Hidden" {
 			n++
 		}
 	}
@@ -963,7 +963,7 @@ func TestTwoRowStatusBar(t *testing.T) {
 	if !a.showPreview {
 		t.Fatal("inspector switch")
 	}
-	if err := tt.Click("上下"); err != nil {
+	if err := tt.Click("Rows"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
@@ -981,11 +981,11 @@ func TestDrawnMenus(t *testing.T) {
 	}
 	tt.Frame()
 	menu := tt.Menu()
-	if !slices.Contains(menu, "复制") || !slices.Contains(menu, "移到废纸篓") {
+	if !slices.Contains(menu, "Copy") || !slices.Contains(menu, "Move to Trash") {
 		t.Fatalf("menu %q", menu)
 	}
 	// Drawn: its items are elements of the window, keys beside them.
-	for _, k := range []string{"复制", "c", "x", "v", "d", "↩", "移到废纸篓"} {
+	for _, k := range []string{"Copy", "c", "x", "v", "d", "↩", "Move to Trash"} {
 		if !tt.HasText(k) {
 			t.Fatalf("drawn menu lacks %q: %q", k, tt.Texts())
 		}
@@ -1008,15 +1008,15 @@ func TestDrawnMenus(t *testing.T) {
 		}
 		return n
 	}
-	if red("移到废纸篓") == 0 || red("复制") != 0 {
-		t.Fatalf("red pixels: trash %d copy %d", red("移到废纸篓"), red("复制"))
+	if red("Move to Trash") == 0 || red("Copy") != 0 {
+		t.Fatalf("red pixels: trash %d copy %d", red("Move to Trash"), red("Copy"))
 	}
-	if err := tt.Click("移到废纸篓"); err != nil {
+	if err := tt.Click("Move to Trash"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
 	if !a.dlgOpen || a.dlg != dlgTrash {
-		t.Fatalf("menu's 移到废纸篓 did not ask: %v %d", a.dlgOpen, a.dlg)
+		t.Fatalf("menu's Move to Trash did not ask: %v %d", a.dlgOpen, a.dlg)
 	}
 }
 

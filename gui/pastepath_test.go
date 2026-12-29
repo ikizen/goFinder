@@ -31,7 +31,7 @@ func TestPastePathGoes(t *testing.T) {
 	a.svc.WriteClipboard(filepath.Join(root, "gone"))
 	tt.Key(0, ui.KeyV)
 	tt.Frame()
-	if a.tab().t.Dir != root || a.status != "找不到："+filepath.Join(root, "gone") {
+	if a.tab().t.Dir != root || a.status != "Not found: "+filepath.Join(root, "gone") {
 		t.Fatalf("missing: in %s, status %q", a.tab().t.Dir, a.status)
 	}
 }

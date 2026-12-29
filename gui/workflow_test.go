@@ -21,7 +21,7 @@ func TestShelf(t *testing.T) {
 	goTo(t, a, tt, "notes.md")
 	tt.Key(ui.Cmd|ui.Alt, ui.KeyS)
 	tt.Frame()
-	if !a.sh.show || !slices.Equal(a.sh.items, []string{filepath.Join(root, "notes.md")}) || !tt.HasText("暂存架（1）") {
+	if !a.sh.show || !slices.Equal(a.sh.items, []string{filepath.Join(root, "notes.md")}) || !tt.HasText("Shelf (1)") {
 		t.Fatalf("⌘⌥S: show %v items %v", a.sh.show, a.sh.items)
 	}
 	// Dropped from Finder onto the shelf panel, on the right.
@@ -101,7 +101,7 @@ func TestWorkspaceSaveRestore(t *testing.T) {
 	}
 	tt.Key(0, ui.KeyW)
 	tt.Frame()
-	if !tt.HasText("还没有保存的工作区") {
+	if !tt.HasText("No saved workspaces yet") {
 		t.Fatalf("empty dialog %q", tt.Texts())
 	}
 	a.dlgOpen = false
@@ -163,7 +163,7 @@ func TestWorkspaceSaveRestore(t *testing.T) {
 	}
 	tt.Key(0, ui.Key9)
 	tt.Frame()
-	if a.wsCur != "读文档" || !strings.Contains(a.status, "没有第 9 个工作区") {
+	if a.wsCur != "读文档" || !strings.Contains(a.status, "No workspace 9") {
 		t.Fatalf("9: cur %q status %q", a.wsCur, a.status)
 	}
 	// From the dialog: grid shows workspaces, and 覆盖保存 overwrites the chosen one.
@@ -171,12 +171,12 @@ func TestWorkspaceSaveRestore(t *testing.T) {
 	tt.Frame()
 	tt.Key(0, ui.KeyW)
 	tt.Frame()
-	if !tt.HasText("将当前布局和当前路径保存成新工作区（按 1–9、[ ] 切换）：") {
+	if !tt.HasText("Save the current layout and paths as a new workspace (press 1–9, [ ] to switch):") {
 		t.Fatalf("dialog caption missing: %q", tt.Texts())
 	}
 	a.wsPick = "写代码"
 	tt.Frame()
-	if err := tt.Click("覆盖保存"); err != nil {
+	if err := tt.Click("Save Over"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
@@ -203,12 +203,12 @@ func TestWorkspaceMoveReorder(t *testing.T) {
 	tt.Frame()
 	tt.Key(0, ui.KeyW)
 	tt.Frame()
-	if !tt.HasText("拖动卡片可调整顺序（对应 1–9 快捷键）") {
+	if !tt.HasText("Drag the cards to reorder (shortcut 1–9)") {
 		t.Fatalf("missing drag reorder hint: %q", tt.Texts())
 	}
 	a.moveWorkspace("三", "一")
 	tt.Frame()
-	want := []string{"默认工作区", "三", "一", "二"}
+	want := []string{"Default workspace", "三", "一", "二"}
 	if !slices.Equal(a.wsList, want) || !slices.Equal(loadConfig(a.dataDir).Workspaces, want) {
 		t.Fatalf("reordered: list=%v cfg=%v", a.wsList, loadConfig(a.dataDir).Workspaces)
 	}
@@ -331,35 +331,35 @@ func TestDemoWorkspaces(t *testing.T) {
 	workspace.Write(a.wsPath("Aa"), workspace.State{Layout: "columns", Panes: []workspace.Pane{{Tabs: []workspace.Tab{{Dir: home}}}}})
 	a.listWorkspaces()
 	tt.Frame()
-	if !slices.Equal(a.wsList, []string{"默认工作区", "下载", "文稿", "Aa"}) || !a.cfg.WorkspacesSeeded ||
-		!loadConfig(a.dataDir).WorkspacesSeeded || loadConfig(a.dataDir).DefaultWorkspace != "默认工作区" {
+	if !slices.Equal(a.wsList, []string{"Default workspace", "Downloads", "Documents", "Aa"}) || !a.cfg.WorkspacesSeeded ||
+		!loadConfig(a.dataDir).WorkspacesSeeded || loadConfig(a.dataDir).DefaultWorkspace != "Default workspace" {
 		t.Fatalf("list %v seeded %v default %q", a.wsList, a.cfg.WorkspacesSeeded, a.cfg.DefaultWorkspace)
 	}
-	if err := tt.Click("文稿"); err != nil {
+	if err := tt.Click("Documents"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
 	tt.Key(0, ui.Key2)
 	tt.Frame()
 	dl := filepath.Join(home, "Downloads")
-	if a.wsCur != "下载" || a.layout != layoutDual || a.panes[0].tab().t.Dir != dl || a.panes[1].tab().t.Dir != dl {
+	if a.wsCur != "Downloads" || a.layout != layoutDual || a.panes[0].tab().t.Dir != dl || a.panes[1].tab().t.Dir != dl {
 		t.Fatalf("Download: cur %q layout %d %s", a.wsCur, a.layout, a.panes[0].tab().t.Dir)
 	}
 	tt.Key(0, ui.Key3)
 	tt.Frame()
 	doc := filepath.Join(home, "Documents")
-	if a.wsCur != "文稿" || a.layout != layoutRows || a.panes[1].tab().t.Dir != doc {
+	if a.wsCur != "Documents" || a.layout != layoutRows || a.panes[1].tab().t.Dir != doc {
 		t.Fatalf("3: cur %q layout %d", a.wsCur, a.layout)
 	}
 	tt.Key(0, ui.Key1)
 	tt.Frame()
-	if a.wsCur != "默认工作区" || a.layout != layoutColumns || a.tab().t.Dir != home {
+	if a.wsCur != "Default workspace" || a.layout != layoutColumns || a.tab().t.Dir != home {
 		t.Fatalf("1: cur %q dir %s", a.wsCur, a.tab().t.Dir)
 	}
 	// Deleted, not made again.
-	os.Remove(a.wsPath("下载"))
+	os.Remove(a.wsPath("Downloads"))
 	a.listWorkspaces()
-	if slices.Contains(a.wsList, "下载") {
+	if slices.Contains(a.wsList, "Downloads") {
 		t.Fatalf("made again: %v", a.wsList)
 	}
 }
@@ -378,25 +378,25 @@ func TestWorkspaceRenameDelete(t *testing.T) {
 	// 删除 is off on the default, and moves the others to the Trash.
 	tt.Key(0, ui.KeyW)
 	tt.Frame()
-	a.wsPick = "默认工作区"
+	a.wsPick = "Default workspace"
 	tt.Frame()
-	if b, ok := tt.AccessByRole(ui.RoleButton, "删除"); !ok || !b.Disabled {
-		t.Fatalf("删除 on the default: %v %+v", ok, b)
+	if b, ok := tt.AccessByRole(ui.RoleButton, "Delete"); !ok || !b.Disabled {
+		t.Fatalf("Delete on the default: %v %+v", ok, b)
 	}
-	a.wsPick = "下载"
+	a.wsPick = "Downloads"
 	tt.Frame()
-	b, ok := tt.AccessByRole(ui.RoleButton, "删除")
+	b, ok := tt.AccessByRole(ui.RoleButton, "Delete")
 	if !ok || b.Disabled {
-		t.Fatalf("删除: %v %+v", ok, b)
+		t.Fatalf("Delete: %v %+v", ok, b)
 	}
 	tt.ClickAt(b.Bounds.X+b.Bounds.W/2, b.Bounds.Y+b.Bounds.H/2)
 	tt.Frame()
-	if slices.Contains(a.wsList, "下载") || len(fs.trashed) != 1 || slices.Contains(loadConfig(a.dataDir).Workspaces, "下载") {
+	if slices.Contains(a.wsList, "Downloads") || len(fs.trashed) != 1 || slices.Contains(loadConfig(a.dataDir).Workspaces, "Downloads") {
 		t.Fatalf("deleted: %v trashed %v status %q", a.wsList, fs.trashed, a.status)
 	}
-	r, ok := tt.AccessByRole(ui.RoleButton, "重命名")
+	r, ok := tt.AccessByRole(ui.RoleButton, "Rename")
 	if !ok {
-		t.Fatalf("no 重命名: %q", tt.Texts())
+		t.Fatalf("no Rename: %q", tt.Texts())
 	}
 	tt.ClickAt(r.Bounds.X+r.Bounds.W/2, r.Bounds.Y+r.Bounds.H/2)
 	tt.Frame()
@@ -407,23 +407,23 @@ func TestWorkspaceRenameDelete(t *testing.T) {
 	tt.Frame()
 
 	// The menu of a button: 重命名… opens the rename dialog.
-	if err := tt.RightClick("文稿"); err != nil {
+	if err := tt.RightClick("Documents"); err != nil {
 		t.Fatal(err)
 	}
-	if m := menuLabels(tt); !slices.Contains(m, "重命名…") || !slices.Contains(m, "删除") {
+	if m := menuLabels(tt); !slices.Contains(m, "Rename…") || !slices.Contains(m, "Delete") {
 		t.Fatalf("menu %q", m)
 	}
-	if err := tt.ChooseMenuItem("重命名…"); err != nil {
+	if err := tt.ChooseMenuItem("Rename…"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
-	if !a.dlgOpen || a.dlg != dlgWsRename || a.dlgText != "文稿" {
+	if !a.dlgOpen || a.dlg != dlgWsRename || a.dlgText != "Documents" {
 		t.Fatalf("dialog %v %d %q", a.dlgOpen, a.dlg, a.dlgText)
 	}
 	a.dlgText = "我的文档"
 	a.submitDialog()
 	tt.Frame()
-	if !slices.Equal(a.wsList, []string{"默认工作区", "我的文档"}) || a.wsCur != "我的文档" ||
+	if !slices.Equal(a.wsList, []string{"Default workspace", "我的文档"}) || a.wsCur != "我的文档" ||
 		!slices.Equal(loadConfig(a.dataDir).Workspaces, a.wsList) {
 		t.Fatalf("renamed: %v cur %q", a.wsList, a.wsCur)
 	}
@@ -431,17 +431,17 @@ func TestWorkspaceRenameDelete(t *testing.T) {
 		t.Fatal(err)
 	}
 	// A taken name is refused.
-	a.renameWorkspace("我的文档", "默认工作区")
-	if !strings.Contains(a.status, "已有") || !slices.Contains(a.wsList, "我的文档") {
+	a.renameWorkspace("我的文档", "Default workspace")
+	if !strings.Contains(a.status, "already exists") || !slices.Contains(a.wsList, "我的文档") {
 		t.Fatalf("taken: %q %v", a.status, a.wsList)
 	}
 	// The default: renamed, and stays the default; never deleted.
-	a.renameWorkspace("默认工作区", "主页")
+	a.renameWorkspace("Default workspace", "主页")
 	if a.cfg.DefaultWorkspace != "主页" || loadConfig(a.dataDir).DefaultWorkspace != "主页" || a.wsList[0] != "主页" {
 		t.Fatalf("default renamed: %q %v", a.cfg.DefaultWorkspace, a.wsList)
 	}
 	a.deleteWorkspace("主页")
-	if !slices.Contains(a.wsList, "主页") || len(fs.trashed) != 1 || !strings.Contains(a.status, "不能删除") {
+	if !slices.Contains(a.wsList, "主页") || len(fs.trashed) != 1 || !strings.Contains(a.status, "can't be deleted") {
 		t.Fatalf("default deleted: %v %q", a.wsList, a.status)
 	}
 }
@@ -460,7 +460,7 @@ func TestDemoNamesMigrate(t *testing.T) {
 	a.cfg.WorkspacesSeeded, a.cfg.Workspaces, a.wsCur = true, []string{"Home", "Download", "Test1"}, "Download"
 	a.listWorkspaces()
 	tt.Frame()
-	if !slices.Equal(a.wsList, []string{"默认工作区", "下载", "Test1"}) || a.cfg.DefaultWorkspace != "默认工作区" || a.wsCur != "下载" {
+	if !slices.Equal(a.wsList, []string{"Default workspace", "Downloads", "Test1"}) || a.cfg.DefaultWorkspace != "Default workspace" || a.wsCur != "Downloads" {
 		t.Fatalf("migrated: %v default %q cur %q", a.wsList, a.cfg.DefaultWorkspace, a.wsCur)
 	}
 	// Once only: a later Home stays Home.

@@ -76,7 +76,7 @@ func CheckDrop(srcs []string, dst string) error {
 	}
 	for _, s := range srcs {
 		if !vfs.InZip(s) && within(filepath.Clean(dst), filepath.Clean(s)) {
-			return fmt.Errorf("不能把「%s」放进它自己里面", filepath.Base(s))
+			return fmt.Errorf("Can't put “%s” into itself", filepath.Base(s))
 		}
 	}
 	return nil

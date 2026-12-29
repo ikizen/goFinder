@@ -301,4 +301,4 @@ func extractFile(f *zip.File, target string) error {
 }
 
 // ErrReadOnly is returned for changes inside an archive.
-var ErrReadOnly = errors.New("压缩包内只读")
+var ErrReadOnly = errors.New("read-only inside the archive")

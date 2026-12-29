@@ -43,11 +43,11 @@ func (a *app) setSort(ts *tabState, col string, descending bool) {
 			break
 		}
 	}
-	direction := "升序"
+	direction := "ascending"
 	if descending {
-		direction = "降序"
+		direction = "descending"
 	}
-	a.feedback("按" + title + direction)
+	a.feedback(title + " · " + direction)
 }
 
 func (a *app) goStart(ts *tabState) {
@@ -63,37 +63,37 @@ func (a *app) goStart(ts *tabState) {
 		var err error
 		target, err = os.UserHomeDir()
 		if err != nil || target == "" {
-			a.feedback("无法回到起点")
+			a.feedback("Unable to return to the start folder")
 			return
 		}
 	}
 	switch {
 	case fallback:
-		a.feedback("起点不可用，已回到主目录")
+		a.feedback("The start folder is unavailable; went to the home folder")
 	case ts.t.Dir == target:
-		a.feedback("已在起点")
+		a.feedback("Already at the start folder")
 	default:
-		a.feedback("已回到起点")
+		a.feedback("Returned to the start folder")
 	}
 	a.navigate(ts, target)
 }
 
 func (a *app) copyFeedback(ts *tabState, cut bool) {
 	if cut && a.readOnly(ts) {
-		a.feedback("压缩包内不能剪切")
+		a.feedback("Can't cut inside an archive")
 		return
 	}
 	chosen := paths(ts.chosen())
 	if len(chosen) == 0 {
-		a.feedback("没有选中的项目")
+		a.feedback("No selected items")
 		return
 	}
 	a.clip, a.clipCut = chosen, cut
 	a.clipText = a.svc.ReadClipboard()
-	verb := "已复制"
+	verb := "Copied"
 	if cut {
-		verb = "已剪切"
+		verb = "Cut"
 	}
-	a.status = fmt.Sprintf("%s %d 项，到目标文件夹按 %s 粘贴", verb, len(chosen), a.firstKey("paste"))
-	a.feedback(fmt.Sprintf("%s %d 项", verb, len(chosen)))
+	a.status = fmt.Sprintf("%s %d items; press %s in the destination folder to paste", verb, len(chosen), a.firstKey("paste"))
+	a.feedback(fmt.Sprintf("%s %d items", verb, len(chosen)))
 }

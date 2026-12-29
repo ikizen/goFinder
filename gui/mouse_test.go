@@ -96,7 +96,7 @@ func TestDropRefused(t *testing.T) {
 	x, y := center(t, tt, "inside.txt")
 	tt.DropFiles(x-40, y-18, alpha) // the row above: inner
 	tt.Frame()
-	if !exists(alpha) || exists(filepath.Join(alpha, "inner", "alpha")) || !strings.Contains(a.status, "放进它自己") {
+	if !exists(alpha) || exists(filepath.Join(alpha, "inner", "alpha")) || !strings.Contains(a.status, "into itself") {
 		t.Fatalf("into its own subfolder: status %q", a.status)
 	}
 	// Into an archive.
@@ -111,7 +111,7 @@ func TestDropRefused(t *testing.T) {
 	x, y = center(t, tt, "top.txt")
 	tt.DropFiles(x, y+300, src)
 	tt.Frame()
-	if !exists(src) || !strings.Contains(a.status, "只读") {
+	if !exists(src) || !strings.Contains(a.status, "into") {
 		t.Fatalf("into a zip: status %q", a.status)
 	}
 }
@@ -170,7 +170,7 @@ func TestPathBar(t *testing.T) {
 	if tt.HasText("✎") || slices.Contains(tt.Texts(), "↑") {
 		t.Fatalf("old buttons still there: %q", tt.Texts())
 	}
-	m, ok := tt.Access("展开 " + root)
+	m, ok := tt.Access("Expand " + root)
 	if !ok {
 		t.Fatal("no ▸ for root")
 	}
@@ -186,7 +186,7 @@ func TestPathBar(t *testing.T) {
 		t.Fatal("Escape did not end editing")
 	}
 	// ▸ lists the folders in it, to go to one.
-	m, _ = tt.Access("展开 " + root)
+	m, _ = tt.Access("Expand " + root)
 	tt.ClickAt(m.Bounds.X+m.Bounds.W/2, m.Bounds.Y+m.Bounds.H/2)
 	tt.Frame()
 	if items := tt.Menu(); !slices.Contains(items, "alpha") || !slices.Contains(items, "beta") {
@@ -229,7 +229,7 @@ func copyPathOn(t *testing.T, tt *ui.Tester, name string) {
 		t.Fatal(err)
 	}
 	tt.Frame()
-	if err := tt.ChooseMenuItem("复制路径"); err != nil {
+	if err := tt.ChooseMenuItem("Copy Path"); err != nil {
 		t.Fatalf("%v: menu %q", err, tt.Menu())
 	}
 	tt.Frame()

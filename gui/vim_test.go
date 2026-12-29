@@ -31,7 +31,7 @@ func TestVimSwitch(t *testing.T) {
 	for _, vim := range []bool{true, false, true} {
 		a.recording, a.recEat = "refresh", true
 		a.km.Press(&a.taps, keymap.MustParse("n"), time.Now())
-		if err := tt.Click("Vim 键位"); err != nil {
+		if err := tt.Click("Vim keys"); err != nil {
 			t.Fatal(err)
 		}
 		tt.Frame()
@@ -62,7 +62,7 @@ func TestVimSwitch(t *testing.T) {
 			t.Fatalf("switch changed keymap.json: %v", err)
 		}
 	}
-	if err := tt.Click("完成"); err != nil {
+	if err := tt.Click("Done"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
@@ -104,7 +104,7 @@ func TestVimSaveFailure(t *testing.T) {
 	a, _, _, root := setup(t)
 	a.dataDir = filepath.Join(root, "notes.md", "not-a-directory")
 	a.setVimKeys(true)
-	if !a.cfg.VimKeys || !strings.Contains(a.status, "无法保存 config.json") {
+	if !a.cfg.VimKeys || !strings.Contains(a.status, "Unable to save config.json") {
 		t.Fatalf("save failure not reported: %q", a.status)
 	}
 }
@@ -266,10 +266,17 @@ func TestVimFocusAndTyping(t *testing.T) {
 			tt.Frame()
 			tt.Frame()
 			cursor := a.tab().cursor
-			for _, ch := range []struct {
+			keys := []struct {
 				key  ui.Key
 				text string
-			}{{ui.KeyH, "h"}, {ui.KeyJ, "j"}, {ui.KeyK, "k"}, {ui.KeyL, "l"}} {
+			}{{ui.KeyH, "h"}, {ui.KeyJ, "j"}, {ui.KeyK, "k"}, {ui.KeyL, "l"}}
+			if target == "sidebar" {
+				// The sidebar type-selects on the first letters of its items:
+				// "h" would take it to Home. The rest of the vim keys match no
+				// item; the focused sidebar must eat them, not move the files.
+				keys = keys[1:]
+			}
+			for _, ch := range keys {
 				tt.TypeKey(0, ch.key, ch.text)
 			}
 			tt.Frame()

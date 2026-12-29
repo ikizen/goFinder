@@ -60,7 +60,7 @@ func TestZipBrowse(t *testing.T) {
 	if a.tab().t.Dir != root || !slices.Equal(fs.opened, []string{z}) {
 		t.Fatalf("open zip: %s opened %v", a.tab().t.Dir, fs.opened)
 	}
-	if pv := a.panes[0].pv; pv.kind != pvBinary || pv.ql || pv.info != "ZIP 归档" {
+	if pv := a.panes[0].pv; pv.kind != pvBinary || pv.ql || pv.info != "ZIP Archive" {
 		t.Fatalf("zip preview: kind %d ql %v %q", pv.kind, pv.ql, pv.info)
 	}
 	fs.opened = nil
@@ -84,7 +84,7 @@ func TestZipBrowse(t *testing.T) {
 	// Read-only: no new file, no trash.
 	tt.Key(ui.Cmd, ui.KeyN)
 	tt.Frame()
-	if a.dlgOpen || !tt.HasText("压缩包内只读：可以复制（c）后到别处粘贴来解压") {
+	if a.dlgOpen || !tt.HasText("Read-only inside the archive: copy it (c) and paste it elsewhere to extract") {
 		t.Fatalf("newfile in zip: open %v status %q", a.dlgOpen, a.status)
 	}
 
@@ -147,7 +147,7 @@ func TestPackageOpens(t *testing.T) {
 	a.load(a.tab())
 	tt.Frame()
 	goTo(t, a, tt, "Kit.framework")
-	if pv := a.panes[0].pv; pv.kind != pvBinary || pv.ql || pv.info != "框架" {
+	if pv := a.panes[0].pv; pv.kind != pvBinary || pv.ql || pv.info != "Framework" {
 		t.Fatalf("package preview: kind %d ql %v %q", pv.kind, pv.ql, pv.info)
 	}
 
@@ -205,11 +205,11 @@ func TestNewFileFromTemplate(t *testing.T) {
 	if !a.popOpen || !tt.HasText("AGENTS.md") {
 		t.Fatalf("new menu: %v %q", a.popOpen, tt.Texts())
 	}
-	if err := tt.Click("空白文件"); err != nil {
+	if err := tt.Click("Blank File"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
-	if !a.dlgOpen || !tt.HasText("模板") {
+	if !a.dlgOpen || !tt.HasText("Template") {
 		t.Fatalf("dialog: %v %q", a.dlgOpen, tt.Texts())
 	}
 	if !slices.Equal(a.dlgTpls, []string{blankTemplate, ".env", "AGENTS.md", "CLAUDE.md", "Untitled.md", "Untitled.txt"}) {
@@ -225,7 +225,7 @@ func TestNewFileFromTemplate(t *testing.T) {
 	tt.Key(0, ui.KeyEnter)
 	tt.Frame()
 	b, err := os.ReadFile(filepath.Join(root, "plan.md"))
-	if err != nil || string(b) != "# 标题\n\n" || cursorName(a) != "plan.md" {
+	if err != nil || string(b) != "# Title\n\n" || cursorName(a) != "plan.md" {
 		t.Fatalf("plan.md: %q %v cursor %q", b, err, cursorName(a))
 	}
 }
@@ -244,7 +244,7 @@ func TestSidebarNavigation(t *testing.T) {
 
 	tt.Key(ui.Cmd|ui.Ctrl, ui.KeyS)
 	tt.Frame()
-	if !a.sb.show || !tt.HasText("个人收藏") || !tt.HasText("USBDISK") || tt.HasText("Macintosh HD") {
+	if !a.sb.show || !tt.HasText("Favorites") || !tt.HasText("USBDISK") || tt.HasText("Macintosh HD") {
 		t.Fatalf("sidebar: %v %q", a.sb.show, tt.Texts())
 	}
 	var cfg config
@@ -294,7 +294,7 @@ func TestSidebarNavigation(t *testing.T) {
 	}
 	tt.Key(ui.Cmd|ui.Ctrl, ui.KeyS)
 	tt.Frame()
-	if a.sb.show || tt.HasText("个人收藏") {
+	if a.sb.show || slices.Contains(tt.Texts(), "My Favorites") {
 		t.Fatal("sidebar did not hide")
 	}
 }
@@ -309,7 +309,7 @@ func TestSettingsDialog(t *testing.T) {
 	}
 	a.setTerm = "Ghostty" // as the Select would
 	tt.Frame()
-	if err := tt.Click("保存"); err != nil {
+	if err := tt.Click("Save"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
@@ -411,7 +411,7 @@ func TestGoStartPerPane(t *testing.T) {
 	a.dataDir = t.TempDir()
 	alpha, beta := filepath.Join(root, "alpha"), filepath.Join(root, "beta")
 	a.setLayout(layoutColumns)
-	if got := a.startLabel(); got != "起点：~" {
+	if got := a.startLabel(); got != "Start: ~" {
 		t.Fatalf("single: %q", got)
 	}
 	a.setLayout(layoutDual)
@@ -422,7 +422,7 @@ func TestGoStartPerPane(t *testing.T) {
 		t.Fatalf("start dirs %q %q", a.cfg.StartDir, a.cfg.StartDir2)
 	}
 	tt.Frame()
-	if want := "左：" + alpha + "　右：" + beta; !tt.HasText(want) {
+	if want := "Left: " + alpha + " · Right: " + beta; !tt.HasText(want) {
 		t.Fatalf("status lacks %q", want)
 	}
 	press := func() {
@@ -450,7 +450,7 @@ func TestGoStartPerPane(t *testing.T) {
 	}
 	a.setStartDir(1, beta, false)
 	a.setLayout(layoutRows)
-	if got := a.startLabel(); got != "上："+alpha+"　下：~" {
+	if got := a.startLabel(); got != "Top: "+alpha+" · Bottom: ~" {
 		t.Fatalf("rows: %q", got)
 	}
 	tt.Frame()
@@ -481,10 +481,10 @@ func TestFinderSidebar(t *testing.T) {
 	a.sb.show, a.sb.home, a.sb.volumesDir = true, home, vols
 	tt.Frame()
 	tt.Frame()
-	if a.sb.finderOK || !tt.HasText("个人收藏") || !tt.HasText("应用程序") {
+	if a.sb.finderOK || !tt.HasText("Favorites") || !tt.HasText("Applications") {
 		t.Fatalf("fallback: %v %q", a.sb.finderOK, tt.Texts())
 	}
-	for _, s := range []string{"位置", "iCloud云盘", "Google Drive", "USBDISK", "收藏夹"} {
+	for _, s := range []string{"Locations", "iCloud Drive", "Google Drive", "USBDISK", "My Favorites"} {
 		if !tt.HasText(s) {
 			t.Fatalf("no %q in %q", s, tt.Texts())
 		}
@@ -513,7 +513,7 @@ func TestFinderSidebar(t *testing.T) {
 		}
 		return ps
 	}
-	if !a.sb.finderOK || !slices.Equal(got(), []string{dev, desk, root}) || tt.HasText("应用程序") || !tt.HasText("桌面") {
+	if !a.sb.finderOK || !slices.Equal(got(), []string{dev, desk, root}) || tt.HasText("Applications") || !tt.HasText("桌面") {
 		t.Fatalf("finder items %v %q", got(), tt.Texts())
 	}
 	// The current folder is chosen by its "p:" ID; a click goes there.
@@ -545,7 +545,7 @@ func TestFinderSidebar(t *testing.T) {
 	os.WriteFile(filepath.Join(list, "com.apple.LSSharedFileList.FavoriteItems.sfl4"), []byte("junk"), 0o644)
 	fs.watches[list]()
 	tt.Frame()
-	if a.sb.finderOK || !tt.HasText("应用程序") {
+	if a.sb.finderOK || !tt.HasText("Applications") {
 		t.Fatal("broken list: no fallback")
 	}
 
@@ -597,7 +597,7 @@ func TestStartHere(t *testing.T) {
 		if err := tt.RightClick("beta"); err != nil {
 			t.Fatal(err)
 		}
-		if err := tt.ChooseMenuItem("设为起点"); err != nil {
+		if err := tt.ChooseMenuItem("Set as Start Point"); err != nil {
 			t.Fatal(err)
 		}
 		tt.Frame()

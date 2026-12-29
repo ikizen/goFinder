@@ -243,16 +243,16 @@ func (a *app) agentGlyph(c *ui.Context, id string, tint string) {
 func (a *app) agentsPage(c *ui.Context) {
 	ag := &a.ag
 	ui.Row(c).Gap(px("space-2")).AlignItems(ui.Center).Children(func() {
-		ui.Text(c, "已安装 · "+strconv.Itoa(len(ag.found))+" 个").Bold().Grow(1)
-		if ui.Button(c.Key("ag.refresh"), "刷新").Disabled(ag.loading).Tooltip("重新检测已安装的 Agent").Clicked() {
+		ui.Text(c, "Installed · "+strconv.Itoa(len(ag.found))+" agents").Bold().Grow(1)
+		if ui.Button(c.Key("ag.refresh"), "Refresh").Disabled(ag.loading).Tooltip("Re-detect installed Agents").Clicked() {
 			a.detectAgents()
 		}
 	})
 	switch {
 	case ag.loading && len(ag.found) == 0:
-		uiCaption(c, "正在检测…", "muted")
+		uiCaption(c, "Detecting…", "muted")
 	case len(ag.found) == 0:
-		uiCaption(c, "没有检测到已安装的 Agent", "muted")
+		uiCaption(c, "No installed Agents detected", "muted")
 	}
 	ui.Scroll(c).Height(380).Children(func() {
 		ui.Column(c).Gap(px("space-3")).Padding(0, px("space-1.5"), 0, 0).Children(func() {
@@ -277,22 +277,22 @@ func (a *app) agentsPage(c *ui.Context) {
 							a.agentGlyph(c, e.ID, glyph)
 							ui.Text(c, e.Name).Bold()
 						})
-						if segmented(c.Key("ag.on"), &row.seg, e.Name+" 启用状态", "启用", "禁用") >= 0 {
+						if segmented(c.Key("ag.on"), &row.seg, e.Name+" Enabled", "Enabled", "Disabled") >= 0 {
 							a.setAgentEnabled(e.ID, row.seg == 0)
 						}
 						defLabel := "ink"
 						if isDef {
 							defLabel = "signal-text"
 						}
-						if ui.Radio(c.Key("ag.def"), &ag.def, e.ID, "默认").TextColor(tok(c, defLabel)).Disabled(!on).Changed() {
+						if ui.Radio(c.Key("ag.def"), &ag.def, e.ID, "Default").TextColor(tok(c, defLabel)).Disabled(!on).Changed() {
 							a.setDefaultAgent(e.ID)
 						}
 					})
 					ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
-						if ui.TextInput(c.Key("ag.cmd"), &row.cmd).Label(e.Name + " 命令").Placeholder(agents.DefaultCommand(e)).Grow(1).Changed() {
+						if ui.TextInput(c.Key("ag.cmd"), &row.cmd).Label(e.Name + " Command").Placeholder(agents.DefaultCommand(e)).Grow(1).Changed() {
 							a.setAgentCommand(e.ID, row.cmd)
 						}
-						if ui.Button(c.Key("ag.reset"), "恢复默认").Disabled(strings.TrimSpace(row.cmd) == agents.DefaultCommand(e)).Clicked() {
+						if ui.Button(c.Key("ag.reset"), "Restore Default").Disabled(strings.TrimSpace(row.cmd) == agents.DefaultCommand(e)).Clicked() {
 							a.resetAgentCommand(e.ID)
 						}
 					})
@@ -300,5 +300,5 @@ func (a *app) agentsPage(c *ui.Context) {
 			}
 		})
 	})
-	uiCaption(c, "命令在终端里运行，默认带 YOLO 参数（跳过权限确认）；可以改成自己想要的参数。检测只在启动和点刷新时进行", "muted")
+	uiCaption(c, "Commands run in the terminal, with YOLO flags by default (skip permission prompts); change them to whatever you like. Detection runs at launch and when you click Refresh", "muted")
 }

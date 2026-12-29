@@ -65,7 +65,7 @@ func (p dragPreview) At(x, y int) color.Color {
 func (a *app) renderPreview(srcs []string) *image.RGBA {
 	name := filepath.Base(srcs[0])
 	if n := len(srcs); n > 1 {
-		name += fmt.Sprintf(" 等 %d 项", n)
+		name += fmt.Sprintf(" (%d items)", n)
 	}
 	name = midTrunc(name, 40)
 	st, err := os.Stat(srcs[0])
@@ -156,7 +156,7 @@ func (a *app) dropFiles(srcs []string, dir string, offer transfer.Offer) {
 	}
 	if err := fsops.CheckDrop(srcs, dir); err != nil {
 		if errors.Is(err, vfs.ErrReadOnly) {
-			a.status = "压缩包内只读：不能拖进去"
+			a.status = "Read-only inside the archive: can't drop into it"
 		} else {
 			a.status = err.Error()
 		}
@@ -170,15 +170,12 @@ func (a *app) dropFiles(srcs []string, dir string, offer transfer.Offer) {
 		return
 	}
 	srcs = slices.Clone(srcs)
-	verb := "复制"
-	if move {
-		verb = "移动"
-	}
-	a.status = fmt.Sprintf("正在%s %d 项…", verb, len(srcs))
+	ing, past := copyMoveVerb(move)
+	a.status = fmt.Sprintf("%s %d items…", ing, len(srcs))
 	a.async(func() {
 		before := sourceInfo(srcs)
 		prog := func(done, total int, _ string) {
-			a.post(func() { a.status = fmt.Sprintf("正在%s %d/%d", verb, done, total) })
+			a.post(func() { a.status = fmt.Sprintf("%s %d/%d", ing, done, total) })
 		}
 		var out []string
 		var err error
@@ -190,9 +187,9 @@ func (a *app) dropFiles(srcs []string, dir string, offer transfer.Offer) {
 		step := transfers(srcs, out, before, move)
 		a.post(func() {
 			if err != nil {
-				a.status = verb + "失败：" + err.Error()
+				a.status = ing + " failed: " + err.Error()
 			} else {
-				a.status = fmt.Sprintf("已%s %d 项到 %s", verb, len(out), filepath.Base(dir))
+				a.status = fmt.Sprintf("%s %d items to %s", past, len(out), filepath.Base(dir))
 			}
 			a.finishFileOp(step)
 			a.refreshLists()
@@ -236,7 +233,7 @@ func (a *app) dragFiles(l ui.Element, st *ui.ListState, dir string, pick func(ho
 		if ops == transfer.Copy {
 			out, err := a.extractForDrag(srcs)
 			if err != nil {
-				a.status = "无法解压：" + err.Error()
+				a.status = "Unable to extract: " + err.Error()
 				return transfer.Data{}
 			}
 			srcs = out

@@ -25,17 +25,17 @@ func appearanceIndex(mode string) int {
 // page. Both take effect at once and are saved straight away.
 func (a *app) appearanceSettings(c *ui.Context) {
 	ui.Row(c).Gap(px("space-2")).AlignItems(ui.Center).Children(func() {
-		ui.Text(c, "外观").Width(56)
+		ui.Text(c, "Appearance").Width(56)
 		sel := appearanceIndex(a.cfg.Appearance)
-		if i := segmented(c.Key("set.appearance"), &sel, "外观", "深色", "浅色", "跟随系统"); i >= 0 {
+		if i := segmented(c.Key("set.appearance"), &sel, "Appearance", "Dark", "Light", "Follow System"); i >= 0 {
 			a.cfg.Appearance = appearanceModes[i]
 			a.saveConfig()
 		}
 	})
 	ui.Row(c).Gap(px("space-2")).AlignItems(ui.Center).Children(func() {
-		ui.Text(c, "列表字号").Width(56)
+		ui.Text(c, "List Font Size").Width(56)
 		sel := slices.Index(listSizes, a.listSize())
-		if i := segmented(c.Key("set.listsize"), &sel, "列表字号", "13", "14", "15", "16", "18"); i >= 0 {
+		if i := segmented(c.Key("set.listsize"), &sel, "List Font Size", "13", "14", "15", "16", "18"); i >= 0 {
 			a.cfg.ListFontSize = listSizes[i]
 			a.saveConfig()
 		}

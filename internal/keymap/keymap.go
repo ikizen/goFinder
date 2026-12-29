@@ -132,7 +132,7 @@ func MustParse(s string) Chord {
 var keyGlyphs = map[string]string{
 	"Up": "↑", "Down": "↓", "Left": "←", "Right": "→", "Enter": "↩", "Escape": "Esc",
 	"Tab": "⇥", "Space": "Space", "Backspace": "⌫", "ForwardDelete": "⌦",
-	"PageUp": "PgUp", "PageDown": "PgDn", "Back": "鼠标后退", "Forward": "鼠标前进",
+	"PageUp": "PgUp", "PageDown": "PgDn", "Back": "Mouse Back", "Forward": "Mouse Forward",
 }
 
 // String renders the chord the macOS way: "⇧⌘H"; a plain letter is
@@ -246,18 +246,18 @@ func (km *Keymap) setBindings(m map[string][]string) error {
 // ask for goes to the first in action order.
 func (km *Keymap) Override(m map[string][]string) []string {
 	var warns []string
-	title := func(id string) string { return "「" + km.actions[km.byID[id]].Title + "」" }
+	title := func(id string) string { return "“" + km.actions[km.byID[id]].Title + "”" }
 	want := map[string][]Chord{}
 	for id, keys := range m {
 		if _, ok := km.byID[id]; !ok {
-			warns = append(warns, fmt.Sprintf("未知动作 %q，已忽略", id))
+			warns = append(warns, fmt.Sprintf("Unknown action %q, ignored", id))
 			continue
 		}
 		want[id] = []Chord{}
 		for _, k := range keys {
 			ch, err := Parse(k)
 			if err != nil {
-				warns = append(warns, fmt.Sprintf("%s：%v，已忽略", title(id), err))
+				warns = append(warns, fmt.Sprintf("%s: %v, ignored", title(id), err))
 				continue
 			}
 			want[id] = append(want[id], ch)
@@ -274,7 +274,7 @@ func (km *Keymap) Override(m map[string][]string) []string {
 		for _, ch := range chs {
 			if prev, taken := owner[ch]; taken {
 				if prev != a.ID {
-					warns = append(warns, fmt.Sprintf("%s 同时设给了%s和%s，后者已忽略", ch, title(prev), title(a.ID)))
+					warns = append(warns, fmt.Sprintf("%s is bound to both %s and %s; the latter was ignored", ch, title(prev), title(a.ID)))
 				}
 				continue
 			}
@@ -296,7 +296,7 @@ func (km *Keymap) Override(m map[string][]string) []string {
 				continue
 			}
 			if o, taken := owner[b.Chord]; taken {
-				warns = append(warns, fmt.Sprintf("%s 原属于%s，已改给%s", b.Chord, title(a.ID), title(o)))
+				warns = append(warns, fmt.Sprintf("%s was bound to %s; it now belongs to %s", b.Chord, title(a.ID), title(o)))
 				continue
 			}
 			binds = append(binds, b)

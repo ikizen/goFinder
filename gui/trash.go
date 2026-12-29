@@ -50,24 +50,24 @@ func (a *app) trashView(c *ui.Context) {
 		tc := ui.Column(c).Width(dialogW).Gap(px("space-3"))
 		defer func() { a.dbg(c, tc, "dlg.trash") }()
 		tc.Children(func() {
-			ui.Text(c, fmt.Sprintf("将 %d 个项目移到废纸篓？", len(a.trashPaths))).
+			ui.Text(c, fmt.Sprintf("Move %d items to the Trash?", len(a.trashPaths))).
 				FontSize(fontTitle).FontWeight(weightTitle).TextColor(tok(c, "ink"))
 			ui.Column(c).Gap(px("space-0.5")).Children(func() {
 				for i, p := range a.trashPaths {
 					if i == trashListMax {
-						uiCaption(c, fmt.Sprintf("…还有 %d 项", len(a.trashPaths)-trashListMax), "muted")
+						uiCaption(c, fmt.Sprintf("…and %d more", len(a.trashPaths)-trashListMax), "muted")
 						break
 					}
 					ui.Text(c.Key("trash:"+p), filepath.Base(p)).Font(keycapFont).FontSize(fontBody).SingleLine().TextColor(tok(c, "muted"))
 				}
 			})
-			uiCaption(c, "可以在废纸篓中找回", "muted")
+			uiCaption(c, "Items can be recovered from the Trash", "muted")
 			ui.Row(c).Gap(px("space-2")).AlignItems(ui.Center).Children(func() {
-				ui.Checkbox(c.Key("trash.noask"), &a.trashNoAsk, "不再提醒").Grow(1)
-				if faceButton(c.Key("trash.cancel"), "取消", "ink", false).Clicked() {
+				ui.Checkbox(c.Key("trash.noask"), &a.trashNoAsk, "Don't ask again").Grow(1)
+				if faceButton(c.Key("trash.cancel"), "Cancel", "ink", false).Clicked() {
 					a.dlgOpen = false
 				}
-				if faceButton(c.Key("trash.ok"), "移到废纸篓", "danger", false).AutoFocus().Clicked() {
+				if faceButton(c.Key("trash.ok"), "Move to Trash", "danger", false).AutoFocus().Clicked() {
 					confirm = true
 				}
 			})

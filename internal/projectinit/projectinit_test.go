@@ -157,12 +157,12 @@ func TestGitPreflightAndFailures(t *testing.T) {
 		want                      string
 		calls                     int
 	}{
-		{name: "missing", lookErr: exec.ErrNotFound, want: "未找到 Git", calls: 0},
-		{name: "no tools", bin: "/usr/bin/git", checkErr: errors.New("missing"), want: "未安装命令行工具", calls: 1},
+		{name: "missing", lookErr: exec.ErrNotFound, want: "Git not found", calls: 0},
+		{name: "no tools", bin: "/usr/bin/git", checkErr: errors.New("missing"), want: "Command line tools not installed", calls: 1},
 		{name: "apple git", bin: "/usr/bin/git", calls: 2},
 		{name: "homebrew", bin: "/opt/homebrew/bin/git", calls: 1},
 		{name: "failure", bin: "/opt/homebrew/bin/git", gitErr: errors.New("exit"), out: "permission denied", want: "permission denied", calls: 1},
-		{name: "timeout", bin: "/opt/homebrew/bin/git", gitErr: context.DeadlineExceeded, want: "超时", calls: 1},
+		{name: "timeout", bin: "/opt/homebrew/bin/git", gitErr: context.DeadlineExceeded, want: "timed out", calls: 1},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			calls := 0

@@ -15,7 +15,7 @@ type undoStep struct {
 // These counters and the history are owned exclusively by the UI thread.
 func (a *app) beginFileOp() bool {
 	if a.undoing {
-		a.feedback("正在撤销文件操作")
+		a.feedback("Undoing file operation")
 		return false
 	}
 	a.fileOps++
@@ -32,7 +32,7 @@ func (a *app) finishFileOp(step undoStep) {
 		a.undoSteps = a.undoSteps[len(a.undoSteps)-50:]
 	}
 	if step.unavailable > 0 {
-		a.status += fmt.Sprintf("；%d 项无法撤销", step.unavailable)
+		a.status += fmt.Sprintf("; %d items couldn't be undone", step.unavailable)
 	}
 }
 
@@ -72,16 +72,16 @@ func transfers(srcs, out []string, before []os.FileInfo, move bool) undoStep {
 
 func (a *app) undoFiles() {
 	if a.fileOps > 0 || a.undoing {
-		a.feedback("有文件操作进行中")
+		a.feedback("A file operation is in progress")
 		return
 	}
 	if len(a.undoSteps) == 0 {
-		a.feedback("没有可撤销的文件操作")
+		a.feedback("No file operation to undo")
 		return
 	}
 	step := a.undoSteps[len(a.undoSteps)-1]
 	if len(step.entries) == 0 {
-		a.feedback(fmt.Sprintf("其余 %d 项无法撤销，更早的操作已不可撤销", step.unavailable))
+		a.feedback(fmt.Sprintf("The other %d items can't be undone; earlier operations are no longer undoable", step.unavailable))
 		return
 	}
 	a.undoing = true
@@ -105,12 +105,12 @@ func (a *app) undoFiles() {
 			if len(step.entries) == 0 && step.unavailable == 0 {
 				a.undoSteps = a.undoSteps[:i]
 			}
-			a.status = fmt.Sprintf("已撤销 %d 项", n)
+			a.status = fmt.Sprintf("Undone %d items", n)
 			if failure != nil {
-				a.status += "；失败：" + failure.Error()
+				a.status += "; failed: " + failure.Error()
 			}
 			if step.unavailable > 0 {
-				a.status += fmt.Sprintf("；其余 %d 项无法撤销，更早的操作已不可撤销", step.unavailable)
+				a.status += fmt.Sprintf("; the other %d items couldn't be undone", step.unavailable)
 			}
 			a.feedback(a.status)
 			a.refreshLists()

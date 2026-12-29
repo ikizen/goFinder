@@ -399,7 +399,7 @@ func (a *app) parentView(c *ui.Context, pi int, cw float32) {
 			a.hotMenu(e.Path)
 			a.contextMenuPre(m, pi, ts, e, func() { a.pvEnterNow(pi, ts, dir, e.Name, es) })
 		})
-	}).Label("上级文件夹").ContextMenu(func(m *ui.Menu) { a.blankMenu(m, pi, dir) })
+	}).Label("Parent Folder").ContextMenu(func(m *ui.Menu) { a.blankMenu(m, pi, dir) })
 	a.acceptDrop(a.dragFiles(l, &ps.list, dir, func(hot string) []string { return []string{hot} }, true), dir)
 	a.dbg(c, l, "col.parent", pi)
 	if l.Changed() && ps.sel >= 0 && ps.sel < len(es) {
@@ -453,7 +453,7 @@ func (a *app) previewBody(c *ui.Context, p *paneState, e vfs.Entry) {
 	case pv.kind == pvDir:
 		es := pv.entries
 		if len(es) == 0 {
-			a.acceptDrop(ui.Text(c, "空文件夹").TextColor(muted).Padding(4, rowPadX).Grow(1).
+			a.acceptDrop(ui.Text(c, "Empty Folder").TextColor(muted).Padding(4, rowPadX).Grow(1).
 				ContextMenu(func(m *ui.Menu) { a.blankMenu(m, pi, e.Path) }), e.Path)
 			return
 		}
@@ -474,7 +474,7 @@ func (a *app) previewBody(c *ui.Context, p *paneState, e vfs.Entry) {
 				a.hotMenu(ce.Path)
 				a.contextMenuPre(m, pi, ts, ce, func() { a.pvEnterNow(pi, ts, e.Path, ce.Name, es) })
 			})
-		}).Label("子项").ContextMenu(func(m *ui.Menu) { a.blankMenu(m, pi, e.Path) })
+		}).Label("Items").ContextMenu(func(m *ui.Menu) { a.blankMenu(m, pi, e.Path) })
 		a.acceptDrop(a.dragFiles(l, st, e.Path, func(hot string) []string { return []string{hot} }, true), e.Path)
 		if l.Changed() && p.pvSel >= 0 {
 			p.pvLast = p.pvSel
@@ -511,10 +511,10 @@ func (a *app) previewBody(c *ui.Context, p *paneState, e vfs.Entry) {
 		ui.Column(c).Grow(1).FillWidth().Gap(4).Children(func() {
 			if canRotateImage(e) {
 				ui.Row(c).Justify(ui.Center).Gap(8).Padding(6, 6).Children(func() {
-					if ui.Button(c.Key("pv.rot.ccw"), "逆时针旋转").Disabled(pv.busy).Clicked() {
+					if ui.Button(c.Key("pv.rot.ccw"), "Rotate Counterclockwise").Disabled(pv.busy).Clicked() {
 						a.rotatePreviewImage(p, e, false)
 					}
-					if ui.Button(c.Key("pv.rot.cw"), "顺时针旋转").Disabled(pv.busy).Clicked() {
+					if ui.Button(c.Key("pv.rot.cw"), "Rotate Clockwise").Disabled(pv.busy).Clicked() {
 						a.rotatePreviewImage(p, e, true)
 					}
 				})
@@ -531,7 +531,7 @@ func (a *app) previewBody(c *ui.Context, p *paneState, e vfs.Entry) {
 			ui.Text(c, e.Name).Bold()
 			ui.Text(c, previewInfo(e)).FontSize(12).TextColor(muted)
 			if pv.ql {
-				ui.Text(c, "正在生成预览…").FontSize(12).TextColor(muted)
+				ui.Text(c, "Generating preview…").FontSize(12).TextColor(muted)
 			} else if pv.info != "" {
 				ui.Text(c, pv.info).FontSize(12).TextColor(muted)
 			}
@@ -596,9 +596,9 @@ func hintLine(hs []keymap.Hint, grouped bool) string {
 		switch {
 		case grouped && h.Group != group:
 			if i > 0 {
-				b.WriteString("  ｜ ")
+				b.WriteString(" | ")
 			}
-			b.WriteString(h.Group + "：")
+			b.WriteString(h.Group + ": ")
 			group = h.Group
 		case i > 0:
 			b.WriteString("   ")

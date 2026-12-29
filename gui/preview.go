@@ -85,9 +85,9 @@ func (a *app) rotatePreviewImage(p *paneState, e vfs.Entry, clockwise bool) {
 		return
 	}
 	p.pv.busy = true
-	dirLabel := "逆时针"
+	dirLabel := "counterclockwise"
 	if clockwise {
-		dirLabel = "顺时针"
+		dirLabel = "clockwise"
 	}
 	path := e.Path
 	a.async(func() {
@@ -104,10 +104,10 @@ func (a *app) rotatePreviewImage(p *paneState, e vfs.Entry, clockwise bool) {
 		a.post(func() {
 			p.pv.busy = false
 			if err != nil {
-				a.status = "旋转图片失败：" + err.Error()
+				a.status = "Failed to rotate the image: " + err.Error()
 				return
 			}
-			a.status = "已" + dirLabel + "旋转并保存"
+			a.status = "Rotated " + dirLabel + " and saved"
 			p.pv.path = ""
 			a.loadPreview(p, updated, p.tab().t.ShowHidden)
 		})
@@ -179,8 +179,8 @@ func buildPreview(e vfs.Entry, hidden bool) previewState {
 		// qlmanage hangs on them.
 		// Named by its kind, a package as its file kind would be.
 		kind := finfo.Kind(e.Name, false, e.IsLink)
-		if e.IsDir && strings.HasSuffix(kind, " 文件") {
-			kind = strings.TrimSuffix(kind, " 文件") + " 包"
+		if e.IsDir && strings.HasSuffix(kind, " File") {
+			kind = strings.TrimSuffix(kind, " File") + " Bundle"
 		}
 		return previewState{kind: pvBinary, info: kind}
 	case e.IsDir:
@@ -188,10 +188,10 @@ func buildPreview(e vfs.Entry, hidden bool) previewState {
 			return previewState{kind: pvNone, info: err.Error()}
 		}
 		es := readListing(dir, hidden)
-		info := fmt.Sprintf("%d 项", len(es))
+		info := fmt.Sprintf("%d items", len(es))
 		if len(es) > previewMaxItems {
 			es = es[:previewMaxItems:previewMaxItems]
-			info += fmt.Sprintf("，只列出前 %d 项", previewMaxItems)
+			info += fmt.Sprintf(", showing only the first %d", previewMaxItems)
 		}
 		return previewState{kind: pvDir, entries: es, info: info}
 	case qlExts[e.Ext()]:
@@ -217,7 +217,7 @@ func buildPreview(e vfs.Entry, hidden bool) previewState {
 		n, _ := io.ReadFull(f, buf)
 		buf = buf[:n]
 		if bytes.IndexByte(buf, 0) >= 0 {
-			return previewState{kind: pvBinary, info: "二进制文件"}
+			return previewState{kind: pvBinary, info: "Binary file"}
 		}
 		// Drop a rune cut at the end of the buffer.
 		for len(buf) > 0 && !utf8.Valid(buf) {
@@ -225,7 +225,7 @@ func buildPreview(e vfs.Entry, hidden bool) previewState {
 		}
 		info := ""
 		if e.Size > int64(n) {
-			info = fmt.Sprintf("只显示前 %d KB", textPreviewMax>>10)
+			info = fmt.Sprintf("Showing only the first %d KB", textPreviewMax>>10)
 		}
 		return previewState{kind: pvText, text: string(buf), info: info}
 	}
@@ -322,7 +322,7 @@ func (a *app) waitThumb(c *ui.Context, p *paneState, e vfs.Entry) {
 		var bmp *ui.Bitmap
 		if err == nil {
 			if bmp = readThumb(dst); bmp == nil {
-				err = fmt.Errorf("缩略图无法解码")
+				err = fmt.Errorf("The thumbnail could not be decoded")
 				os.Remove(dst)
 			}
 		}

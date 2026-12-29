@@ -7,6 +7,6 @@ import (
 	"os"
 )
 
-func Restore(src, dst string) error     { return errors.New("原子恢复仅支持 macOS") }
-func Trash(path string) (string, error) { return "", errors.New("废纸篓仅支持 macOS") }
+func Restore(src, dst string) error     { return errors.New("Atomic restore is only supported on macOS") }
+func Trash(path string) (string, error) { return "", errors.New("Trash is only supported on macOS") }
 func Identity(info os.FileInfo) string  { return "" }
